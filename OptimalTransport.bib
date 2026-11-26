@@ -1,0 +1,220 @@
+@article{ahadTimeSeriesDomain2024,
+  title = {Time {{Series Domain Adaptation}} via {{Channel-Selective Representation Alignment}}},
+  author = {Ahad, Nauman and Davenport, Mark A. and Dyer, Eva L.},
+  year = 2024,
+  month = nov,
+  journal = {Transactions on Machine Learning Research},
+  issn = {2835-8856},
+  urldate = {2026-05-27},
+  abstract = {Building generalizable and robust multivariate time series models can be challenging for real-world settings that involve significant shifts between training and testing. Existing unsupervised domain adaptation methods often struggle with real world distribution shifts which are often much more severe in some channels than others. To overcome these obstacles, we introduce a novel method called Signal Selection and Screening via Sinkhorn alignment for Time Series domain Adaptation (SSSS-TSA). SSSS-TSA addresses channel-level variations by aligning both individual channel representations and selectively weighted combined channel representations. This dual alignment strategy based on channel selection not only ensures effective adaptation to new domains but also maintains robustness in scenarios with training and testing set shifts or when certain channels are absent or corrupted. We evaluate our method on several time-series classification benchmarks and find that it consistently improves performance over existing methods. These results demonstrate the importance of adaptively selecting and screening different channels to enable more effective alignment across domains.},
+  langid = {english},
+  file = {C:\Users\Lichtner\Zotero\storage\MT7LLKII\Ahad et al. - 2024 - Time Series Domain Adaptation via Channel-Selective Representation Alignment.pdf}
+}
+
+@inbook{ambrosioUsersGuideOptimal2013,
+  title = {A {{User}}'s {{Guide}} to {{Optimal Transport}}},
+  booktitle = {Modelling and {{Optimisation}} of {{Flows}} on {{Networks}}},
+  author = {Ambrosio, Luigi and Gigli, Nicola},
+  year = 2013,
+  volume = {2062},
+  pages = {1--155},
+  publisher = {Springer Berlin Heidelberg},
+  address = {Berlin, Heidelberg},
+  doi = {10.1007/978-3-642-32160-3_1},
+  urldate = {2026-06-09},
+  abstract = {This text is an expanded version of the lectures given by the first author in the 2009 CIME summer school of Cetraro. It provides a quick and reasonably account of the classical theory of optimal mass transportation and of its more recent developments, including the metric theory of gradient flows, geometric and functional inequalities related to optimal transportation, the first and second order differential calculus in the Wasserstein space and the synthetic theory of metric measure spaces with Ricci curvature bounded from below.},
+  collaborator = {Ambrosio, Luigi and Bressan, Alberto and Helbing, Dirk and Klar, Axel and Zuazua, Enrique},
+  isbn = {978-3-642-32159-7 978-3-642-32160-3},
+  langid = {english},
+  file = {C:\Users\Lichtner\Zotero\storage\EMN4NX8X\Ambrosio und Gigli - 2013 - A User’s Guide to Optimal Transport.pdf}
+}
+
+@article{courtyOptimalTransportDomain2017,
+  title = {Optimal {{Transport}} for {{Domain Adaptation}}},
+  author = {Courty, Nicolas and Flamary, R{\'e}mi and Tuia, Devis and Rakotomamonjy, Alain},
+  year = 2017,
+  month = sep,
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume = {39},
+  number = {9},
+  pages = {1853--1865},
+  issn = {0162-8828},
+  doi = {10.1109/TPAMI.2016.2615921},
+  urldate = {2026-05-27},
+  abstract = {Domain adaptation is one of the most challenging tasks of modern data analytics. If the adaptation is done correctly, models built on a specific data representation become more robust when confronted to data depicting the same classes, but described by another observation system. Among the many strategies proposed, finding domain-invariant representations has shown excellent properties, in particular since it allows to train a unique classifier effective in all domains. In this paper, we propose a regularized unsupervised optimal transportation model to perform the alignment of the representations in the source and target domains. We learn a transportation plan matching both PDFs, which constrains labeled samples of the same class in the source domain to remain close during transport. This way, we exploit at the same time the labeled samples in the source and the distributions observed in both domains. Experiments on toy and challenging real visual adaptation examples show the interest of the method, that consistently outperforms state of the art approaches. In addition, numerical experiments show that our approach leads to better performances on domain invariant deep learning features and can be easily adapted to the semi-supervised case where few labeled samples are available in the target domain.},
+  file = {C:\Users\Lichtner\Zotero\storage\G89C6WRC\Courty et al. - 2017 - Optimal Transport for Domain Adaptation.pdf}
+}
+
+@inproceedings{cuturiSinkhornDistancesLightspeed2013,
+  title = {Sinkhorn {{Distances}}: {{Lightspeed Computation}} of {{Optimal Transport}}},
+  shorttitle = {Sinkhorn {{Distances}}},
+  booktitle = {Advances in {{Neural Information Processing Systems}}},
+  author = {Cuturi, Marco},
+  year = 2013,
+  volume = {26},
+  publisher = {Curran Associates, Inc.},
+  urldate = {2026-05-27},
+  file = {C:\Users\Lichtner\Zotero\storage\IW7R74X5\Cuturi - 2013 - Sinkhorn Distances Lightspeed Computation of Optimal Transport.pdf}
+}
+
+@misc{damodaranDeepJDOTDeepJoint2018,
+  title = {{{DeepJDOT}}: {{Deep Joint Distribution Optimal Transport}} for {{Unsupervised Domain Adaptation}}},
+  shorttitle = {{{DeepJDOT}}},
+  author = {Damodaran, Bharath Bhushan and Kellenberger, Benjamin and Flamary, R{\'e}mi and Tuia, Devis and Courty, Nicolas},
+  year = 2018,
+  month = sep,
+  number = {arXiv:1803.10081},
+  eprint = {1803.10081},
+  primaryclass = {cs.CV},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.1803.10081},
+  urldate = {2026-05-27},
+  abstract = {In computer vision, one is often confronted with problems of domain shifts, which occur when one applies a classifier trained on a source dataset to target data sharing similar characteristics (e.g. same classes), but also different latent data structures (e.g. different acquisition conditions). In such a situation, the model will perform poorly on the new data, since the classifier is specialized to recognize visual cues specific to the source domain. In this work we explore a solution, named DeepJDOT, to tackle this problem: through a measure of discrepancy on joint deep representations/labels based on optimal transport, we not only learn new data representations aligned between the source and target domain, but also simultaneously preserve the discriminative information used by the classifier. We applied DeepJDOT to a series of visual recognition tasks, where it compares favorably against state-of-the-art deep domain adaptation methods.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Artificial Intelligence,Computer Science - Computer Vision and Pattern Recognition},
+  file = {C\:\\Users\\Lichtner\\Zotero\\storage\\2384FY5C\\Damodaran et al. - 2018 - DeepJDOT Deep Joint Distribution Optimal Transport for Unsupervised Domain Adaptation.pdf;C\:\\Users\\Lichtner\\Zotero\\storage\\5TGNNV79\\1803.html}
+}
+
+@article{kellSkriptZurVorlesung,
+  title = {{Skript zur Vorlesung ,,Theorie des optimalen Transports``}},
+  author = {Kell, Martin},
+  langid = {ngerman},
+  file = {C:\Users\Lichtner\Zotero\storage\U8VJARPD\Kell - Skript zur Vorlesung „Theorie des optimalen Transports“.pdf}
+}
+
+@article{liTransportbasedTransferLearning2026,
+  title = {Transport-Based Transfer Learning on {{Electronic Health Records}}: Application to Detection of Treatment Disparities},
+  shorttitle = {Transport-Based Transfer Learning on {{Electronic Health Records}}},
+  author = {Li, Wanxin and Ahmed, Saad and Park, Yongjin P and Dao Duc, Khanh},
+  year = 2026,
+  month = jan,
+  journal = {Journal of the American Medical Informatics Association},
+  volume = {33},
+  number = {1},
+  pages = {15--25},
+  issn = {1527-974X},
+  doi = {10.1093/jamia/ocaf134},
+  urldate = {2026-05-27},
+  abstract = {Electronic Health Records (EHRs) sampled from different populations can introduce unwanted biases, limit individual-level data sharing, and make the data and fitted model hardly transferable across different population groups. In this context, our main goal is to design an effective method to transfer knowledge between population groups, with computable guarantees for suitability, and that can be applied to quantify treatment disparities.For a model trained in an embedded feature space of one subgroup, our proposed framework, Optimal Transport-based Transfer Learning for EHRs (OTTEHR), combines feature embedding of the data and unbalanced optimal transport (OT) for domain adaptation to another population group. To test our method, we processed and divided the MIMIC-III and MIMIC-IV databases into multiple population groups using ICD codes and multiple labels.We derive a theoretical bound for the generalization error of our method, and interpret it in terms of the Wasserstein distance, unbalancedness between the source and target domains, and labeling divergence, which can be used as a guide for assessing the suitability of binary classification and regression tasks. In general, our method achieves better accuracy and computational efficiency compared with standard and machine learning transfer learning methods on various tasks. Upon testing our method for populations with different insurance plans, we detect various levels of disparities in hospital duration stay between groups.By leveraging tools from OT theory, our proposed framework allows to compare statistical models on EHR data between different population groups. As a potential application for clinical decision making, we quantify treatment disparities between different population groups. Future directions include applying OTTEHR to broader regression and classification tasks and extending the method to semi-supervised learning.},
+  file = {C\:\\Users\\Lichtner\\Zotero\\storage\\LIIWGHIH\\Li et al. - 2026 - Transport-based transfer learning on Electronic Health Records application to detection of treatmen.pdf;C\:\\Users\\Lichtner\\Zotero\\storage\\ABNFUXEN\\ocaf134.html}
+}
+
+@article{peyreComputationalOptimalTransport2019,
+  title = {Computational {{Optimal Transport}} with {{Applications}} to {{Data Sciences}}},
+  author = {Peyr{\'e}, Gabriel and Cuturi, Marco},
+  year = 2019,
+  month = feb,
+  journal = {Foundations and Trends\textregistered{} in Machine Learning},
+  volume = {11},
+  number = {5-6},
+  pages = {355--607},
+  issn = {1935-8237, 1935-8245},
+  doi = {10.1561/2200000073},
+  urldate = {2026-06-09},
+  abstract = {Optimal transport (OT) theory can be informally described using the words of the French mathematician Gaspard Monge (1746-1818): A worker with a shovel in hand has to move a large pile of sand lying on a construction site. The goal of the worker is to erect with all that sand a target pile with a prescribed shape (for example, that of a giant sand castle). Naturally, the worker wishes to minimize her total effort, quantified for instance as the total distance or time spent carrying shovelfuls of sand. Mathematicians interested in OT cast that problem as that of comparing two probability distributions---two different piles of sand of the same volume. They consider all of the many possible ways to morph, transport or reshape the first pile into the second, and associate a ``global'' cost to every such transport, using the ``local'' consideration of how much it costs to move a grain of sand from one place to another. Mathematicians are interested in the properties of that least costly transport, as well as in its efficient computation. That smallest cost not only defines a distance between distributions, but it also entails a rich geometric structure on the space of probability distributions. That structure is canonical in the sense that it borrows key geometric properties of the underlying ``ground'' space on which these distributions are defined. For instance, when the underlying space is Euclidean, key concepts such as interpolation, barycenters, convexity or gradients of functions extend naturally to the space of distributions endowed with an OT geometry.             OT has been (re)discovered in many settings and under different forms, giving it a rich history. While Monge's seminal work was motivated by an engineering problem, Tolstoi in the 1920s and Hitchcock, Kantorovich and Koopmans in the 1940s established its significance to logistics and economics. Dantzig solved it numerically in 1949 within the framework of linear programming, giving OT a firm footing in optimization. OT was later revisited by analysts in the 1990s, notably Brenier, while also gaining fame in computer vision under the name of earth mover's distances. Recent years have witnessed yet another revolution in the spread of OT, thanks to the emergence of approximate solvers that can scale to large problem dimensions. As a consequence, OT is being increasingly used to unlock various problems in imaging sciences (such as color or texture processing), graphics (for shape manipulation) or machine learning (for regression, classification and generative modeling).             This paper reviews OT with a bias toward numerical methods, and covers the theoretical properties of OT that can guide the design of new algorithms. We focus in particular on the recent wave of efficient algorithms that have helped OT find relevance in data sciences. We give a prominent place to the many generalizations of OT that have been proposed in but a few years, and connect them with related approaches originating from statistical inference, kernel methods and information theory. All of the figures can be reproduced using code made available in a companion website1 . This website hosts the book project Computational Optimal Transport. You will also find slides and computational resources.},
+  langid = {english},
+  file = {C:\Users\Lichtner\Zotero\storage\T3FAS87R\Peyré und Cuturi - 2019 - Computational Optimal Transport with Applications to Data Sciences.pdf}
+}
+
+@misc{peyreComputationalOptimalTransport2020,
+  title = {Computational {{Optimal Transport}}},
+  author = {Peyr{\'e}, Gabriel and Cuturi, Marco},
+  year = 2020,
+  month = mar,
+  number = {arXiv:1803.00567},
+  eprint = {1803.00567},
+  primaryclass = {stat.ML},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.1803.00567},
+  urldate = {2026-05-27},
+  abstract = {Optimal transport (OT) theory can be informally described using the words of the French mathematician Gaspard Monge (1746-1818): A worker with a shovel in hand has to move a large pile of sand lying on a construction site. The goal of the worker is to erect with all that sand a target pile with a prescribed shape (for example, that of a giant sand castle). Naturally, the worker wishes to minimize her total effort, quantified for instance as the total distance or time spent carrying shovelfuls of sand. Mathematicians interested in OT cast that problem as that of comparing two probability distributions, two different piles of sand of the same volume. They consider all of the many possible ways to morph, transport or reshape the first pile into the second, and associate a "global" cost to every such transport, using the "local" consideration of how much it costs to move a grain of sand from one place to another. Recent years have witnessed the spread of OT in several fields, thanks to the emergence of approximate solvers that can scale to sizes and dimensions that are relevant to data sciences. Thanks to this newfound scalability, OT is being increasingly used to unlock various problems in imaging sciences (such as color or texture processing), computer vision and graphics (for shape manipulation) or machine learning (for regression, classification and density fitting). This short book reviews OT with a bias toward numerical methods and their applications in data sciences, and sheds lights on the theoretical properties of OT that make it particularly useful for some of these applications.},
+  archiveprefix = {arXiv},
+  langid = {english},
+  keywords = {Statistics - Machine Learning},
+  file = {C:\Users\Lichtner\Zotero\storage\A4BL86YI\Peyré und Cuturi - 2020 - Computational Optimal Transport.pdf}
+}
+
+@misc{peyreOptimalTransportMachine2025,
+  title = {Optimal {{Transport}} for {{Machine Learners}}},
+  author = {Peyr{\'e}, Gabriel},
+  year = 2025,
+  month = may,
+  number = {arXiv:2505.06589},
+  eprint = {2505.06589},
+  primaryclass = {stat.ML},
+  publisher = {arXiv},
+  doi = {10.48550/arXiv.2505.06589},
+  urldate = {2026-06-09},
+  abstract = {Optimal Transport is a foundational mathematical theory that connects optimization, partial differential equations, and probability. It offers a powerful framework for comparing probability distributions and has recently become an important tool in machine learning, especially for designing and evaluating generative models. These course notes cover the fundamental mathematical aspects of OT, including the Monge and Kantorovich formulations, Brenier's theorem, the dual and dynamic formulations, the Bures metric on Gaussian distributions, and gradient flows. It also introduces numerical methods such as linear programming, semi-discrete solvers, and entropic regularization. Applications in machine learning include topics like training neural networks via gradient flows, token dynamics in transformers, and the structure of GANs and diffusion models. These notes focus primarily on mathematical content rather than deep learning techniques.},
+  archiveprefix = {arXiv},
+  keywords = {Computer Science - Artificial Intelligence,Mathematics - Optimization and Control,Statistics - Machine Learning},
+  file = {C\:\\Users\\Lichtner\\Zotero\\storage\\KN9VJPCD\\Peyré - 2025 - Optimal Transport for Machine Learners.pdf;C\:\\Users\\Lichtner\\Zotero\\storage\\CBLNFV7R\\2505.html}
+}
+
+@book{santambrogioOptimalTransportApplied2015,
+  title = {Optimal {{Transport}} for {{Applied Mathematicians}}: {{Calculus}} of {{Variations}}, {{PDEs}}, and {{Modeling}}},
+  shorttitle = {Optimal {{Transport}} for {{Applied Mathematicians}}},
+  author = {Santambrogio, Filippo},
+  year = 2015,
+  series = {Progress in {{Nonlinear Differential Equations}} and {{Their Applications}}},
+  volume = {87},
+  publisher = {Springer International Publishing},
+  address = {Cham},
+  doi = {10.1007/978-3-319-20828-2},
+  urldate = {2026-08-04},
+  copyright = {https://www.springernature.com/gp/researchers/text-and-data-mining},
+  isbn = {978-3-319-20827-5 978-3-319-20828-2},
+  langid = {english},
+  keywords = {Fluid mechanics,Fokker-Planck equation,Gradient Flows,Measure Theory,Monge-Ampere equation,Optimal transport,ordinary differential equations,Partial differential equations},
+  file = {C:\Users\Lichtner\Zotero\storage\RU9L6Q7T\OTAM-cvgmt.pdf}
+}
+
+@book{villaniTopicsOptimalTransportation2003,
+  title = {Topics in {{Optimal Transportation}}},
+  author = {{C\'edric Villani}},
+  year = 2003,
+  publisher = {American Mathematical Soc.},
+  abstract = {Cedric Villani's book is a lucid and very readable documentation of the tremendous recent analytic progress in ``optimal mass transportation'' theory and of its diverse and unexpected applications in optimization, nonlinear PDE, geometry, and mathematical physics. --Lawrence C. Evans, University of California at Berkeley In 1781, Gaspard Monge defined the problem of ``optimal transportation'', or the transferring of mass with the least possible amount of work, with applications to engineering in mind. In 1942, Leonid Kantorovich applied the newborn machinery of linear programming to Monge's problem, with applications to economics in mind. In 1987, Yann Brenier used optimal transportation to prove a new projection theorem on the set of measure preserving maps, with applications to fluid mechanics in mind. Each of these contributions marked the beginning of a whole mathematical theory, with many unexpected ramifications. Nowadays, the Monge-Kantorovich problem is used and studied by researchers from extremely diverse horizons, including probability theory, functional analysis, isoperimetry, partial differential equations, and even meteorology. Originating from a graduate course, the present volume is at once an introduction to the field of optimal transportation and a survey of the research on the topic over the last 15 years. The book is intended for graduate students and researchers, and it covers both theory and applications. Readers are only assumed to be familiar with the basics of measure theory and functional analysis.},
+  googlebooks = {idyFAwAAQBAJ},
+  isbn = {978-0-8218-3312-4},
+  langid = {english},
+  keywords = {Mathematics / Applied,Mathematics / Functional Analysis,Mathematics / General,Mathematics / Linear & Nonlinear Programming,Transportation / General},
+  file = {C\:\\Users\\Lichtner\\Zotero\\storage\\MLDJFRRK\\output.pdf;C\:\\Users\\Lichtner\\Zotero\\storage\\RP2SGUZQ\\dokumen.pub_topics-in-optimal-transportation-uk-ed-0-8218-3312-x-9780821833124.djvu}
+}
+
+@inproceedings{wangImprovingSepsisPrediction2022,
+  title = {Improving {{Sepsis Prediction Model Generalization With Optimal Transport}}},
+  booktitle = {Proceedings of the 2nd {{Machine Learning}} for {{Health}} Symposium},
+  author = {Wang, Jie and Moore, Ronald and Xie, Yao and Kamaleswaran, Rishikesan},
+  year = 2022,
+  month = nov,
+  pages = {474--488},
+  publisher = {PMLR},
+  issn = {2640-3498},
+  urldate = {2026-06-09},
+  abstract = {Sepsis is a deadly condition affecting many patients in the hospital. There have been many efforts to build models that predict the onset of sepsis, but these models tend to perform terribly when validated on external data from different hospitals due to distributional shifts in the data and insufficient samples from sepsis patients. To circumvent the curse from noisy and unbalanced samples, we develop a novel two-step approach for sepsis prediction: given feature-label points from the source domain and feature points from the target domain, to obtain a sepsis predictor that has satisfactory performance at the target domain. The proposed algorithm first learns how to transform sample points from the source domain to the target domain, and then applies the distributionally robust optimization (DRO) technique with the Sinkhorn distance and asymmetric cost function to reliably obtain a classifier with satisfactory out-of-sample performance. Connections between our proposed formulation and widely used classification models, i.e., DRO formulation with the Wasserstein distance and regularized logistic regression formulation, are also uncovered. Numerical experiments with synthetic and real datasets demonstrate the competitive performance of the proposed method.},
+  langid = {english},
+  file = {C:\Users\Lichtner\Zotero\storage\8F8HZUYY\Wang et al. - 2022 - Improving Sepsis Prediction Model Generalization With Optimal Transport.pdf}
+}
+
+@software{flamary2026pot,
+author = {Flamary, Rémi and Vincent-Cuaz, Cédric and Courty, Nicolas and Gramfort, Alexandre and Kachaiev, Oleksii and Quang Tran, Huy and David, Laurène and Bonet, Clément and Cassereau, Nathan and Gnassounou, Théo and Tanguy, Eloi and Delon, Julie and Collas, Antoine and Mazelet, Sonia and Chapel, Laetitia and Kerdoncuff, Tanguy and Yu, Xizheng and Feickert, Matthew and Krzakala, Paul and Liu, Tianlin and Fernandes Montesuma, Eduardo and Neike, Nathan and Genest, Baptiste and Coeurjolly, David and Germain, Thibaut and O'Shea, Sienna and Corneli, Marco and Genans, Ferdinand},
+doi = {10.5281/zenodo.17161062},
+month = {7},
+title = {POT Python Optimal Transport},
+version = {0.9.7},
+url = {https://github.com/PythonOT/POT},
+year = {2026}
+}
+
+
+@article{flamary2021pot,
+  author  = {R{\'e}mi Flamary and Nicolas Courty and Alexandre Gramfort and Mokhtar Z. Alaya and Aur{\'e}lie Boisbunon and Stanislas Chambon and Laetitia Chapel and Adrien Corenflos and Kilian Fatras and Nemo Fournier and L{\'e}o Gautheron and Nathalie T.H. Gayraud and Hicham Janati and Alain Rakotomamonjy and Ievgen Redko and Antoine Rolet and Antony Schutz and Vivien Seguy and Danica J. Sutherland and Romain Tavenard and Alexander Tong and Titouan Vayer},
+  title   = {POT: Python Optimal Transport},
+  journal = {Journal of Machine Learning Research},
+  year    = {2021},
+  volume  = {22},
+  number  = {78},
+  pages   = {1-8},
+  url     = {http://jmlr.org/papers/v22/20-451.html}
+}
