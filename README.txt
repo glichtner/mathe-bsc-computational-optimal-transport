@@ -3,7 +3,7 @@
 	• Kantorovich Dualität nicht beweisen, sonst zitieren
 	• Alles Sachen ganz kurz 
 	• Problem erklären, nur wichtige Sachen die man brauchen, kaum was beweisen, sonst kommt man nicht zu etwas anderem
-• Kapitel 3 - Computational OT
+For $\epsilon > 0$, the entropically regularized Kantorovich• Kapitel 3 - Computational OT
 	• Kurz halten
 	• Technische Beweise die länger sind abkürzen und zitieren
 	• Dass man etwas versteht, kurz einführen

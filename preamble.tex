@@ -113,10 +113,18 @@
 \newtcbtheorem[use counter from=definition]{example}{Example}%
   {sidebar=gray}{ex}
 
+\newtcbtheorem[use counter from=definition]{proposition}{Proposition}%
+  {sidebar=CustomOrange}{prop}
+
+\newtcbtheorem[use counter from=definition]{corollary}{Corollary}%
+  {sidebar=CustomOrange}{cor}
+
 \numberwithin{equation}{section}
 
 \newcommand{\todo}[1]{\textcolor{red}{\textbf{TODO:} #1}}
 \newcommand{\doi}[1]{doi:\,\href{https://doi.org/#1}{#1}}
+
+\newcommand{\frobenius}[2]{\left\langle #1, #2 \right\rangle_F}
 
 \DeclareMathOperator*{\wlim}{w-lim}
 \renewenvironment{proof}[1][\proofname]{{\bfseries #1.}}{}

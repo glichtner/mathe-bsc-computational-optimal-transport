@@ -2,3 +2,69 @@
 \subsection{Entropic Regularization}
 \label{subsec:entropic-regularization}
 
+% intro
+Entropic regularization is used to .. \todo{yeah, why}
+
+\begin{definition}{Discrete entropy of the coupling matrix}{discr-entropy-coupling-matrix}
+\begin{equation}
+H(P) := - \sum_{i=1}^n \sum_{j=1}^m P_{i,j} \left ( \log(P_{i,j}) - 1 \right )
+\label{eq:discrete-entropy}
+\end{equation}
+\end{definition}
+
+For $\epsilon > 0$, the entropically regularized Kantorovich problem is defined as: 
+\begin{definition}{Entropically regularized Kantorovich problem}{entr-regularized-kantorovich}
+\begin{equation}
+L_C^\epsilon (a,b) := \min_{P \in U(a,b)} \frobenius{P}{C} - \epsilon H(P)
+\label{eq:regularized-kantorovich}
+\end{equation}
+\end{definition}
+
+
+% Existence, uniqueness, and positivity of the discrete regularized solution for ε > 0, finite
+% costs, and strictly positive marginal weights + Proof; Section 4.1 + Proposition 4.3
+
+\begin{proposition}{Existence, uniqueness, and characterization of the regularized solution}{unique-solution-regularized-kantorovich}
+
+Let $\epsilon > 0$, $C \in \mathbb{R}^{n \times m}$,
+and let $a$ and $b$ be probability vectors with strictly positive entries.
+
+
+The entropically regularized Kantorovich problem \eqref{eq:regularized-kantorovich} has a unique solution with strictly positives entries of the form
+\begin{equation}
+    P_{i,j} = u_i \exp{\left ( -\frac{C_{i,j}}{\epsilon} \right )} v_j \quad \forall i \in [n], j \in [m]
+\end{equation}
+with some scaling variables $u \in \mathbb{R}_+^n, v \in \mathbb{R}_+^m$.
+
+\textbf{Proof:} 
+\begin{enumerate}
+    \item \textbf{Existence:} $U(a,b)$ is non-empty and compact \todo{ref}, and the objective function $F_\epsilon(P) := \langle C, P \rangle_F - \epsilon H(P)$ is continuous. By the Weierstrass extreme value theorem, there exists a minimizer.
+    \item \textbf{Uniqueness of solution:} $h: [0,\infty) \to \mathbb{R}, h: x \mapsto x(\log(x) -1)$ is a strictly convex function, because $\forall x>0$ $h'(x) = \log x$ and $h''(x) = \frac{1}{x} >0$. Therefore, $-H(P) = \sum_{i,j} h(P_{i,j})$ is strictly convex. As $P\mapsto \langle C, P \rangle_F$ is linear and $\epsilon > 0$, $F_\epsilon$ is also strictly convex.
+   A strictly convex function on a convex set has at most one minimizer. As we know that $U(a,b)$ is convex and contains a solution of \eqref{eq:regularized-kantorovich}, this solution is unique.
+\end{enumerate}
+\todo{was ist (strictly) konvex; was ist $\langle , \rangle_f$, warum ist h auch auf 0 strictly konvex}
+
+\todo{strict positivity}
+
+\todo{solution form}
+
+\end{proposition}
+
+
+% representation of regularized OT as KL projection onto U(a,b) Eq 4.7
+
+\begin{definition}{Kullback-Leibler divergence}{kl-divegence}
+\begin{equation}
+KL(P|K) :=  \sum_{i=1}^n \sum_{j=1}^m \log \left ( \frac{P_{i,j}}{K_{i,j}} \right ) - P_{i,j} + K_{i,j}
+\label{eq:kl-divergence}
+\end{equation}
+\end{definition}
+
+% Scaling representation of the optimal coupling [Peyré and Cuturi, 2020, Proposition 4.3]
+
+% Convergence as ϵ → 0 of regularized solution to the maximum-entropy optimizer of the unre-
+% gularized problem + proof [Peyré and Cuturi, 2020, Proposition 4.1]
+
+
+
+% Convergence as ε → ∞ to the independent coupling + proof [Peyré and Cuturi, 2020, Prop. 4.1]
