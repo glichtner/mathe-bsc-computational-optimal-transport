@@ -2,3 +2,33 @@
 \subsection{Discrete Optimal Transport}
 \label{subsec:discrete-optimal-transport}
 
+% -- definition push-forward measure 
+\begin{definition}{Push-forward measure and Push-forward operator}
+    For a continuous map $T: \mathcal{X} \to \mathcal{Y}$
+    
+\end{definition}
+
+We can write the discrete variant of the Monge-Problem as follows: We have discrete probability measures 
+$$
+\alpha = \sum_i^n a_i \delta_{x_i}, \; \beta=\sum_j^m b_i \delta_{y_i}
+$$
+for two sets of points $X:=\{x_1, \ldots, x_n\}$, $Y:=\{y_1, \ldots, y_m\}$.
+
+\todo{define discrete measures, $\delta$}
+
+We search for a \emph{transport map} $T: X \to Y $ that pushes the mass from $\alpha$ to $\beta$ and satisfies
+$$
+b_j = \sum_{i: y_j = T(x_i)} a_i \;\;\; \forall j \in {1,\ldots,m}
+$$
+\todo{def pushforward measure / operator}
+
+- minimization of transportation cost
+
+- kantorovich relxation
+  - mass conservation is the problem
+  - mass at x_i can be transformed to multiple j
+  - instead of using a map T, a coupling matrix is used
+  - admissible couplings
+  - optimal solution is not unique
+  - kantorovich between discrete measures
+  
