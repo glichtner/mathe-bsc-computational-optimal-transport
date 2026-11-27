@@ -2,7 +2,7 @@
 \usepackage[dvipsnames]{xcolor}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[ngerman]{babel}
+\usepackage[ngerman,english]{babel} % last language = main language
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{csquotes}
 \usepackage{graphicx}
@@ -101,16 +101,16 @@
 \newtcbtheorem[number within=section]{definition}{Definition}%
   {sidebar=CustomViolet}{def}
 
-\newtcbtheorem[use counter from=definition]{satz}{Satz}%
+\newtcbtheorem[use counter from=definition]{theorem}{Theorem}%
   {sidebar=CustomOrange}{thm}
 
 \newtcbtheorem[use counter from=definition]{lemma}{Lemma}%
   {sidebar=CustomOrange}{lem}
 
-\newtcbtheorem[use counter from=definition]{bemerkung}{Bemerkung}%
+\newtcbtheorem[use counter from=definition]{remark}{Remark}%
   {sidebar=black}{rem}
 
-\newtcbtheorem[use counter from=definition]{beispiel}{Beispiel}%
+\newtcbtheorem[use counter from=definition]{example}{Example}%
   {sidebar=gray}{ex}
 
 \numberwithin{equation}{section}
