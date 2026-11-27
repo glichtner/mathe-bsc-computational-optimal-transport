@@ -1,0 +1,583 @@
+\documentclass[11pt,a4paper,parskip=half]{scrartcl}
+
+
+% Pakete
+\usepackage{todonotes}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{csquotes}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{left=2.5cm, right=2.5cm, top=2.5cm, bottom=3cm}
+\usepackage{listings}
+\lstset{basicstyle=\ttfamily\small, breaklines=true}
+%\usepackage{mathpazo}
+\usepackage{libertine} % Libertine Schrift
+\usepackage{setspace}
+\onehalfspacing % 1.5-facher Zeilenabstand
+%\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{soul}
+\usepackage{caption}
+\usepackage[most]{tcolorbox}
+\usepackage[authoryear]{natbib} % oder numbers, square, round, ...
+\bibliographystyle{plainnat}
+
+\setlist[itemize]{itemsep=2pt, parsep=0pt}
+
+\setkomafont{section}{\normalfont\Large\bfseries}
+\setkomafont{subsection}{\normalfont\large\bfseries}
+
+\KOMAoptions{
+  toc=flat,
+  toc=sectionentrydotfill, % oder: toc=sectionentrywithdots
+  listof=flat,
+  listof=numbered,
+  listof=entryprefix
+}
+
+% --- KOMA: Überschriftenabstände ---
+\RedeclareSectionCommand[
+  beforeskip=0.5ex plus 0ex minus .2ex,
+  afterskip=.01ex
+]{section}
+
+\RedeclareSectionCommand[
+  beforeskip=.8ex plus .2ex minus .2ex,
+  afterskip=.4ex plus .2ex
+]{subsection}
+
+\RedeclareSectionCommand[
+  beforeskip=.6ex plus .2ex minus .2ex,
+  afterskip=.3ex plus .2ex
+]{subsubsection}
+
+
+% in the preamble 
+\DeclareTOCStyleEntry[beforeskip=0pt]{tocline}{section}
+\DeclareTOCStyleEntry[beforeskip=0pt]{tocline}{subsection}
+\DeclareTOCStyleEntry[beforeskip=0pt]{tocline}{subsubsection}
+
+\setcounter{tocdepth}{1}
+
+% Kästchen um Links entfernen
+% \hypersetup{
+%   colorlinks=true,
+%   linkcolor=black,
+%   citecolor=black,
+%   urlcolor=blue
+% }
+
+% \setlist{topsep=2pt,itemsep=0pt,parsep=0pt,partopsep=0pt}
+
+% ==== Farbdefinitionen ====
+\definecolor{CustomOrange}{RGB}{246,96,20}
+\definecolor{CustomViolet}{RGB}{119,94,128}
+
+
+\tcbset{
+  enhanced,
+  breakable,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  before skip=6pt, after skip=6pt,
+}
+
+\tcbset{
+  sidebar/.style={
+    arc=0mm,
+    boxrule=0mm,
+    frame empty,
+    borderline west={2.2pt}{0pt}{#1},
+    colback=#1!3,
+    title filled,
+    colbacktitle=#1!30,
+    coltitle=black,
+    colframe=#1!3,
+    fonttitle=\bfseries,
+    toptitle=0.5mm, 
+    bottomtitle=0.5mm,
+  }
+}
+
+
+\newtcbtheorem[number within=section]{definition}{Definition}%
+  {sidebar=CustomViolet}{def}
+
+\newtcbtheorem[use counter from=definition]{satz}{Satz}%
+  {sidebar=CustomOrange}{thm}
+
+\newtcbtheorem[use counter from=definition]{lemma}{Lemma}%
+  {sidebar=CustomOrange}{lem}
+
+\newtcbtheorem[use counter from=definition]{bemerkung}{Bemerkung}%
+  {sidebar=black}{rem}
+
+\newtcbtheorem[use counter from=definition]{beispiel}{Beispiel}%
+  {sidebar=gray}{ex}
+
+
+
+\numberwithin{equation}{section}
+
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{TODO:} #1}}
+\newcommand{\doi}[1]{doi:\,\href{https://doi.org/#1}{#1}}
+\DeclareRobustCommand{\pages}[1]{%
+    \hspace{0.5em}{\normalfont\footnotesize
+    \colorbox{gray!15}{\textcolor{gray!80!black}{$\sim$#1~pages}}}%
+}
+
+\DeclareMathOperator*{\wlim}{w-lim}
+\renewenvironment{proof}[1][\proofname]{{\bfseries #1.}}{}
+
+\expandafter\def\expandafter\normalsize\expandafter{%
+    \normalsize%
+    \setlength\abovedisplayskip{6pt}%
+    \setlength\belowdisplayskip{6pt}%
+    \setlength\abovedisplayshortskip{4pt}%
+    \setlength\belowdisplayshortskip{4pt}%
+}
+
+% Titel
+\title{\LARGE Computational Optimal Transport for Domain Adaptation
+}
+\author{Gregor Lichtner}
+\date{}
+\subtitle{Bachelorarbeit im Studiengang B.Sc. Mathematik \\ FernUniversität in Hagen}
+
+\begin{document}
+
+\maketitle
+\vspace{-1.0cm}
+% \tableofcontents
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction \pages{2}}
+\subsection{Motivation: Distribution Shifts between Source and Target Domains \pages{1.5}}
+\begin{itemize}
+    \item Machine learning can be used to predict clinical events from routine intensive care data, such as sepsis onset or akute kidney injury
+    \item Data from intensive care units may often differ between hospitals, e.g. because of differences in patient population, treatment practices or documentation practices (\textit{distribution shift})
+    \item A machine learning model trained on one hospital dataset (the \textit{source domain}) may therefore perform poorly on another hospital (the \textit{target domain})
+    \item Optimal transport can help address this problem: it is an approach to map samples from the source domain into the target domain and vice versa
+    \item A classifier can then be trained on the transformed source
+    samples together with their original labels and applied to
+    target samples (\textit{domain adaptation})
+\end{itemize}
+
+\subsection{Aims \pages{0.5}}
+\begin{itemize}
+    \item Define the optimal transport problem
+    \item Establish existence of optimal transport plans
+    \item Describe computational methods for optimal transport
+    \item Describe an optimal transport approach for domain adaptation
+    \item Evaluate the methods in numerical experiments
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section{Mathematical Foundations of Optimal Transport \pages{16}}
+\subsection{Notation and Preliminaries \pages{2}}
+\begin{itemize}
+    \item Borel probability measures $\mathcal{P}(X)$
+    \item Polish spaces
+    \item Pushforward measures $T_{\#}\mu$
+    \item Weak convergence 
+    \item Dirac measure and empirical measures
+    \item ...
+\end{itemize}
+
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{The Monge Problem and Kantorovich Relaxation \pages{2}}
+\noindent\textit{References:} \cite[Sections~1.1 and~1.5]{santambrogioOptimalTransportApplied2015}, \cite[Introduction]{villaniTopicsOptimalTransportation2003}.
+\begin{itemize}
+    % \item Definitions
+    % \begin{itemize}
+    %     \item Source and target measures  $\mu\in\mathcal{P}(X)$ and $\nu\in\mathcal{P}(Y)$ on Polish metric spaces $X, Y$
+    %     \item Borel-measurable cost function $c: X \times Y \to [0, \infty]$
+    %     \item Set of admissible couplings $\Pi(\mu,\nu)$
+    % \end{itemize}
+    \item Formulation of the \textbf{Monge problem} including measurable transport map $T:X\to Y$
+    \item Formulation of the \textbf{Kantorovich problem}
+    \item Kantorovich problem as a \textbf{relaxation} of the Monge problem + \textbf{proof}
+    
+    \item Example of a problem that requires splitting of units from source domain to transfer to target domain $\implies$ admissible Kantorovich transport plan $\pi \in \Pi(\mu,\nu)$ exists but no admissible Monge map $T:X \to Y$ satisfying $T_\#\mu=\nu$
+    % \item Comparison of discrete and continuous setting
+\end{itemize}
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Probabilistic Interpretation \pages{1}}
+\noindent\textit{References:} \cite[pages~3,4]{villaniTopicsOptimalTransportation2003}\cite[Section~1.7.1]{santambrogioOptimalTransportApplied2015}; \cite[Remark~2.14]{peyreComputationalOptimalTransport2020}.
+\begin{itemize}
+    \item Couplings as joint distributions of random variables with fixed marginal distributions
+    \item Interpretation of the transport cost as the expectation value of the cost function of random variables $\mathbb{E}[c(U,V)]$
+\end{itemize}
+
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Existence of Optimal Transport Plans \pages{2}}
+\todo{Kürzen und nur diskretes Problem benennen?}
+\noindent\textit{References:} \cite[Section~1.1, Theorems~1.4--1.7]{santambrogioOptimalTransportApplied2015}
+\begin{itemize}
+    \item \textbf{Existence theorem:}
+    Let $X,Y$ be Polish spaces, $\mu\in\mathcal{P}(X)$,
+    $\nu\in\mathcal{P}(Y)$, and
+    $c\colon X\times Y\to[0,+\infty]$ be lower semicontinuous.
+    Then the infimum in the Kantorovich problem is attained (\cite[Section~1.1, Theorem~1.7]{santambrogioOptimalTransportApplied2015}) + \textbf{Proof}
+
+    \item \textbf{Special case}: Compact metric spaces and continuous real-valued cost functions (\cite[Section~1.1, Theorem~1.4]{santambrogioOptimalTransportApplied2015})
+\end{itemize}
+
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Kantorovich Duality \pages{4}}
+\todo{Kürzen, höchstens Dualität erwähnen bzw. diskrete Dualität behandeln?}
+
+\noindent\textit{References:} \cite[Sections~1.1--1.2]{villaniTopicsOptimalTransportation2003}; \cite[Sections~1.2, 1.6.3, and~3.1.1]{santambrogioOptimalTransportApplied2015}.
+
+\begin{itemize}
+    \item \textbf{Definition} of the dual problem
+    \item \textbf{Kantorovich duality} for compact metric spaces
+    and continuous cost functions + \textbf{Proof}
+    \cite[Theorems~1.3,1.9; proof of Theorem~1.3]{villaniTopicsOptimalTransportation2003}.
+    \begin{itemize}
+        \item Weak duality
+        \item Strong duality \cite[following step~1 of proof of Theorem~1.3]{villaniTopicsOptimalTransportation2003}
+    \end{itemize}
+    
+
+    \item \textbf{Existence of dual optimizers:}
+    Result + role of $c$-transform
+    \cite[Proposition~1.11]{santambrogioOptimalTransportApplied2015}.
+
+\end{itemize}
+
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Wasserstein Distance $W_p$ \pages{5}}
+\todo{Kürzen: Kantorovich}
+
+\noindent\textit{References:} \cite[Sections~5.1--5.2]{santambrogioOptimalTransportApplied2015}; \cite[Sections~7.1--7.2]{villaniTopicsOptimalTransportation2003}.
+
+\begin{itemize}
+    \item Definition of $\mathcal{P}_p(X)$ (Borel probability measures with finite $p$-th moment) and the \textbf{Wasserstein distance} $W_p$ for $1\leq p<\infty$
+    \item \textbf{$W_p$ is a metric} on $\mathcal{P}_p(X)$ \cite[Theorem~7.3]{villaniTopicsOptimalTransportation2003}, \cite[Proposition~5.1]{santambrogioOptimalTransportApplied2015} + \textbf{Proof}
+    \begin{itemize}
+        \item Gluing lemma \cite[Lemma~7.6]{villaniTopicsOptimalTransportation2003},
+        \item Triangle inequality via Minkowski's inequality
+        \cite[Proposition~5.1, Lemmas~5.2-5.5]{santambrogioOptimalTransportApplied2015})
+    \end{itemize}
+    \item \textbf{Kantorovich--Rubinstein formula:}
+    Dual representation of $W_1$ on compact spaces using $1$-Lipschitz functions
+    \cite[Proposition~3.1 and Equation~(3.1)]{santambrogioOptimalTransportApplied2015}
+    
+    \item \textbf{Topology on compact sets:} Equivalence of $W_p(\mu_n, \mu) \to 0$ and $\mu_n \rightharpoonup \mu$ (weak convergence) for $\mu_n, \mu \in \mathcal{P}_p(\Omega)$ on compact subsets $\Omega \subset \mathbb{R}^d$ \cite[Theorems~5.9-5.10]{santambrogioOptimalTransportApplied2015} + \textbf{proof}
+    \begin{itemize}
+        \item Equivalence for $W_1$ using Kantorovich--Rubinstein
+        duality and Arzel\`a--Ascoli
+        \item Extension to $W_p$ using inequalities
+        between Wasserstein distances
+        \item Extension to non-compact spaces without proof \cite[Theorem~5.11]{santambrogioOptimalTransportApplied2015}
+    \end{itemize}
+    
+\end{itemize}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section{Computational Optimal Transport \pages{11}}
+\vspace{-0.1cm}
+\noindent\textit{References:} \cite[Chapters~2--4]{peyreComputationalOptimalTransport2020}.
+\vspace{-0.1cm}
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Discrete Optimal Transport \pages{2}}
+\vspace{-0.1cm}
+\noindent\textit{References:} \cite[Sections~2.3 and~3.1]{peyreComputationalOptimalTransport2020}.
+
+\begin{itemize}
+    \item \textbf{Discrete measures}, representation
+    of transport plans by \textbf{coupling matrices} $P$ from the set of all admissible coupling matrices $U(a,b)$, and \textbf{cost matrix}
+    $C_{ij}=c(x_i,y_j)$
+
+    \item \textbf{Discrete Kantorovich problem:}
+    Find a coupling matrix in $P \in U(a,b)$ that minimizes
+    the total transport cost
+    
+    \item \textbf{Linear programming formulation:}
+    objective function and 
+    marginal constraints are linear
+
+    \item \textbf{Properties of $U(a,b)$:}
+    Nonemptiness, convexity, and compactness
+    + \textbf{Proof}
+
+    \item \textbf{Existence of an optimal solution}
+    as a consequence of compactness and continuity
+\end{itemize}
+
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Entropic Regularization \pages{4}}
+\vspace{-0.1cm}
+\noindent\textit{References:} \cite[Sections~4.1--4.2]{peyreComputationalOptimalTransport2020}.
+
+\begin{itemize}
+    \item Definition of \textbf{discrete entropy}, the \textbf{entropically regularized Kantorovich problem} and the continuous  formulation using Kullback-Leibler (KL) divergence \\
+        \cite[Section~4.1, Remarks~4.1-4.2]{peyreComputationalOptimalTransport2020}
+
+    \item \textbf{Existence, uniqueness, and positivity} of the discrete
+    regularized solution for $\varepsilon>0$, finite costs, and strictly positive marginal weights + \textbf{Proof}
+    \\
+    \cite[Section~4.1 and Proposition~4.3]{peyreComputationalOptimalTransport2020}
+    
+
+    \item Representation of regularized OT as \textbf{KL projection} onto $U(a,b)$
+    \cite[Eq~(4.7)]{peyreComputationalOptimalTransport2020}
+    
+    \item \textbf{Scaling representation} of the optimal coupling
+    \cite[Proposition~4.3]{peyreComputationalOptimalTransport2020}
+        
+    \item \textbf{Convergence as $\epsilon \to 0$} of regularized solution to the maximum-entropy optimizer of the unregularized problem + \textbf{proof}
+        \cite[Proposition~4.1]{peyreComputationalOptimalTransport2020}
+    \item \textbf{Convergence as $\varepsilon\to\infty$} to the independent coupling
+    + \textbf{proof} \cite[Prop.~4.1]{peyreComputationalOptimalTransport2020}
+\end{itemize}
+
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Sinkhorn Algorithm \pages{5}}
+\vspace{-0.1cm}
+\noindent\textit{References:} \cite[Section~4.2]{peyreComputationalOptimalTransport2020}.
+
+\begin{itemize}
+    \item \textbf{Definition} of the iterative algorithm \cite[Section~4.2]{peyreComputationalOptimalTransport2020}
+    \item \textbf{Convergence} \cite[Remark~4.14, Theorem~4.2]{peyreComputationalOptimalTransport2020} + \textbf{proof}
+    \begin{itemize}
+        \item Hilbert's projective metric
+        \cite[Remark~4.12]{peyreComputationalOptimalTransport2020}
+        \item Positive-matrix contraction theorem (without proof)
+        \cite[Theorem~4.1]{peyreComputationalOptimalTransport2020}
+    \end{itemize}
+    \item \textbf{Stopping criterion} based on marginal residuals \cite[Remark~4.14]
+    {peyreComputationalOptimalTransport2020}
+    \item \textbf{Computational complexity} \cite[Remark~4.6]{peyreComputationalOptimalTransport2020}
+    \item \textbf{Numerical stability} \cite[Remark~4.7]{peyreComputationalOptimalTransport2020}
+
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section{Optimal Transport for Domain Adaptation \pages{10}}
+\noindent\textit{References:} \cite{courtyOptimalTransportDomain2017}.
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Problem Setting \pages{1}}
+\noindent\textit{References:} \cite[Sections~2.1--2.2]{courtyOptimalTransportDomain2017}.
+
+\begin{itemize}
+    \item Source and target domains, available labels (labeled source data and no or few labeled target samples), and prediction task (training using source labels, prediction on unseen target samples).
+    \item Types of \textbf{distribution shift}
+    \begin{itemize}
+        \item \textbf{Class imbalance (label shift)}: Label distributions are different in source and target domain $P_s(Y)\neq P_t(Y)$,, but class-conditional feature distributions are identical $P_s(X\mid Y)=P_t(X\mid Y)$
+        \item \textbf{Covariate shift}: Conditional distributions of the lables with respect to the data are equal in source and target domain, but data distributions are supposed to be different
+    \end{itemize}
+    \item \textbf{OT modeling assumption:} Existence of a label-preserving transformation transporting the source feature distribution to the target feature distribution
+\end{itemize}
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Barycentric Mapping \pages{2}}
+\noindent\textit{References:} \cite[Sections~3.3--3.4]{courtyOptimalTransportDomain2017}; \cite[Remark~4.11]{peyreComputationalOptimalTransport2020}
+
+\begin{itemize}
+    \item \textbf{Barycentric projection} for squared Euclidean costs + \textbf{Proof} of the weighted-mean formula
+    \item Matrix formulation of the barycentric mapping
+    \item \textbf{Limitation:} Barycentric projection
+    does not generally push the source distribution
+    onto the target distribution + Counterexample
+    % \item \textbf{OT-based domain adaptation pipeline:}
+    % Compute the transport plan, transform source samples
+    % using barycentric projection, train a classifier on
+    % the transformed source samples with their original labels,
+    % and apply it to unseen target samples
+\end{itemize}
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Class label-aware regularization \pages{3}}
+\noindent\textit{References:} \cite[Sections~4.1-4.2 and 5]{courtyOptimalTransportDomain2017}.
+
+\begin{itemize}
+    \item \textbf{Aim:} Incorporating source label information
+    into optimal transport to preserve class structure
+    during domain adaptation
+    \item \textbf{Formulation:}
+    Transport cost + entropic regularization + class-based regularization
+    \begin{itemize}
+        \item \textbf{Group-sparsity regularization:}
+        Penalizing couplings that associate target samples
+        with source samples from different classes
+        \cite[Section~4.1.1]{courtyOptimalTransportDomain2017}
+    
+        \item \textbf{Laplacian regularization:}
+        Preserving neighborhood and class structure
+        during transport
+        \cite[Section~4.1.2]{courtyOptimalTransportDomain2017}
+    \end{itemize}
+    \item \textbf{Existence and uniqueness} of the regularized solution for $\varepsilon>0$
+    \cite[Section~5]{courtyOptimalTransportDomain2017}
+    + \textbf{proof}
+    \item \textbf{Semi-supervised domain adaptation} using additional target labels 
+
+\end{itemize}
+
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Generalized Conditional Gradient Algorithm\pages{4}}
+\noindent\textit{References:} \cite[Section~5]{courtyOptimalTransportDomain2017}.
+
+\begin{itemize}
+    \item \textbf{Decomposition} of the regularized OT objective into a differentiable term and an entropic term
+    \item \textbf{Derivation} of the entropy-regularized subproblem by partial linearization
+    \item Solution of the subproblem using Sinkhorn's algorithm with a modified cost matrix
+    \item \textbf{Feasibility} of the iterative approach: Preservation of nonnegativity and marginal constraints + \textbf{Proof}
+    \item \textbf{Descent and optimality} with line search
+    \item \textbf{Convergence} for convex Laplacian regularization
+    \item \textbf{Numerical implementation}: Inner and outer stopping criteria
+\end{itemize}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section{Numerical Experiments \pages{10}}
+\begin{itemize}
+    \item Python implementation using numpy and POT (Python Optimal Transport) \cite{flamary2021pot,flamary2026pot}
+\end{itemize}
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Synthetic example: Two Moons \pages{4}}
+\noindent\textit{References:} \cite[Section~6.1]{courtyOptimalTransportDomain2017}.
+
+Reproduction and extension of the results from \cite{courtyOptimalTransportDomain2017}:
+
+\begin{itemize}
+    \item Generation of independently sampled source and target
+    datasets with domain shifts introduced through rotations
+    and translations
+
+    \item Comparison of source-only classification, unregularized OT, entropic OT, and Laplacian-regularized OT using an RBF-SVM
+    \item Influence of shift magnitude and regularization parameters on classification performance
+    \item Analysis of numerical convergence and large-$\varepsilon$ collapse
+\end{itemize}
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Simulated Intensive Care Time Series \pages{6}}
+\begin{itemize}
+    \item Generation of synthetic patient trajectories (e.g.\ heart rate, blood pressure, lactate) with an associated binary outcome (e.g.\ mortality)
+
+    \item Representation of simulated time series by feature vectors from a fixed observation window
+
+    \item Controlled distribution shifts:
+    \begin{itemize}
+        \item Measurement shifts: Additive offsets and
+        scaling of individual variables
+
+        \item Sampling shifts: Different measurement frequencies
+        and missingness patterns
+
+        \item Population shifts: Different distributions
+        of patient characteristics
+
+        \item Label shifts: Different outcome prevalences with unchanged class-conditional feature distributions
+    \end{itemize}
+
+    \item Comparison of source-only classification, entropic OT, and class-regularized OT using the same classifier
+
+    \item Influence of distribution shift magnitude and regularization parameters on classification performance
+
+    \item Analysis of negative transfer: Identification of scenarios where OT-based adaptation reduces classification performance
+
+\end{itemize}
+%-----------------------------------------------------------------------------------------------------%
+% \subsection{Real-world Intensive Care Data}
+% \begin{itemize}
+%     \item \textbf{Dataset:}
+%     eICU Collaborative Research Database,
+%     containing patient data from multiple hospitals
+
+%     \item \textbf{Prediction task:}
+%     Binary prediction of hospital mortality
+%     using information available during the first
+%     24 hours of ICU admission
+
+%     \item \textbf{Source and target domains:}
+%     Selection of hospitals with sufficient data,
+%     investigating multiple source--target hospital pairs
+
+%     \item \textbf{Feature extraction:}
+%     Representation of ICU time series by feature vectors
+%     containing summary statistics and temporal trends
+%     from the observation window
+
+%     \item \textbf{Preprocessing:}
+%     Harmonization of feature definitions and units,
+%     missing-value handling, and feature scaling
+
+%     \item \textbf{Data splitting:}
+%     Patient-level separation into source training/validation,
+%     unlabeled target adaptation, and independent target
+%     test datasets
+
+%     \item \textbf{Model comparison:}
+%     Source-only classification, entropic OT,
+%     and Laplacian-regularized OT using the same classifier
+
+%     \item \textbf{Hyperparameter selection:}
+%     Source-based validation or predefined parameters,
+%     without using target labels for model selection
+
+%     \item \textbf{Performance evaluation:}
+%     AUROC, average precision, and patient-level
+%     bootstrap confidence intervals
+
+%     \item \textbf{Sensitivity analysis:}
+%     Influence of regularization parameters,
+%     adaptation sample size, and source--target
+%     hospital selection
+
+%     \item \textbf{Analysis of distribution shift:}
+%     Differences in feature distributions and class
+%     proportions between hospitals, including
+%     investigation of negative transfer
+
+%     \item \textbf{Computational performance:}
+%     Runtime, numerical convergence, and scalability
+%     with increasing sample size
+% \end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\section{Discussion \pages{5}}
+\begin{itemize}
+    \item Relation between theoretical results and numerical observations
+    \item Distinction between numerical convergence and successful domain adaptation
+    \item Limitations of optimal transport for domain adaption (in general and specifically for intensive care data)
+    \begin{itemize}
+        \item Class-preserving transport assumes similar class proportions in source and target domains, which may be violated by differences in disease prevalence between hospitals.
+    \end{itemize}
+
+    \item Limitations of the numerical experiments: Simplified simulation models and limited generalizability to real-world intensive care data
+    \item Current works on optimal transport for domain adaption in health care data / intensive care data
+    \item Outlook: Evaluation on real multicenter intensive care datasets
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\bibliography{OptimalTransport}
+
+
+
+\end{document}
