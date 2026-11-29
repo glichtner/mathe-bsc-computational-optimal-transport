@@ -3,3 +3,157 @@
 \label{subsec:sinkhorn-algorithm}
 
 % - alternierende KL-Projektion auf C_b / C_a (peyre cuturu remark 4.8)
+
+% • Definition of the iterative algorithm [Peyré and Cuturi, 2020, Section 4.2]
+
+The factorization of the optimal solution of the regularized Kantorovich problem \eqref{eq:entropic-regularization-form} can be written in matrix form as
+\begin{equation}
+    \mat{P}^*_\epsilon = \diag(u) \mat{K}_\epsilon \diag(v)
+\end{equation}
+where $\mat{K}_\epsilon$ is the Gibbs Kernel \eqref{eq:gibbs-kernel}.
+Because $\mat{P}^*_\epsilon \in U(a,b)$, the row and column constraints must be satisfied:
+$$
+\mat{P}^*_\epsilon \vect{1}_m = \vect{a} \quad \text{and} \quad (\mat{P}^*_\epsilon)^\top \vect{1}_n = \vect{b}
+$$
+Substituting the matrix form of $\mat{P}^*_\epsilon$ yields
+$$
+\diag(\vect{u}) \mat{K}_\epsilon \vect{v} = \vect{a} \quad \text{and} \quad \diag(\vect{v}) \mat{K}_\epsilon^\top \vect{u} = \vect{b}
+$$
+From which get by rearranging
+$$
+\vect{u} = \frac{\vect{a}}{\mat{K}_\epsilon\vect{v}}  \quad \text{and} \quad \vect{v} = \frac{\vect{b}}{\mat{K}_\epsilon^\top\vect{u}} 
+$$
+where the division is performed componentwise.
+
+The problem is that $\vect{u}$ depends on $\vect{v}$ and vice-versa. Therefore, Sinkhorn's algorithms updates estimates for the two vectors alternating:
+
+\begin{algorithm}[H]
+    \caption{Sinkhorn algorithm}
+    \label{alg:sinkhorn}
+    \begin{algorithmic}[1]
+        \Require Cost matrix $\mat{C}$, marginal vectors
+                 $\vect{a}, \vect{b}$, regularization parameter
+                 $\epsilon > 0$, tolerance $\tau > 0$
+        \Ensure Approximate optimal transport plan $\mat{P}^*_\epsilon$
+
+        \State $(\mat{K}_\epsilon)_{ij}
+            \gets \exp(-C_{ij}/\epsilon)$
+        \State $\vect{v} \gets \vect{1}_m$
+
+        \Repeat
+            \State $\vect{u} \gets
+                \dfrac{\vect{a}}{\mat{K}_\epsilon \vect{v}}$
+            \State $\vect{v} \gets
+                \dfrac{\vect{b}}{\mat{K}_\epsilon^\top \vect{u}}$
+        \Until{$\|\diag(\vect{u})\mat{K}_\epsilon
+                \vect{v}-\vect{a}\|_1 \leq \tau$}
+
+        \State \Return $\diag(\vect{u})
+            \mat{K}_\epsilon\diag(\vect{v})$
+    \end{algorithmic}
+\end{algorithm}
+\todo{make sure this algo definition fits the rest of the here described stuff}
+
+% • Convergence [Peyré and Cuturi, 2020, Remark 4.14, Theorem 4.2] + proof
+% – Hilbert’s projective metric [Peyré and Cuturi, 2020, Remark 4.12]
+% – Positive-matrix contraction theorem (without proof) [Peyré and Cuturi, 2020, Theorem 4.1]
+\subsubsection{Convergence}
+
+\begin{definition}{Hilbert projective metric}{def:hilbert-projective-metric}
+    For two strictly positive (elementwise) vectors $\vect{u},\vect{u}'$, the Hilbert projectiv metric is defined as
+    \begin{equation}
+        d_\mathcal{H}(\vect{u}, \vect{u}') := \log\max_{i,j} \frac{\vect{u}_i\vect{u}'_j}{\vect{u}_j\vect{u}'_i}
+    \end{equation}
+    \todo{ref}
+    \todo{d_h ist distance on projectice conde R^n_+,* / ~}
+\end{definition}
+
+
+
+\begin{lemma}{Invariance properties of the Hilbert metric}{invariance-prop-hilbert-metric}
+    For any strictly positive vectors
+    $\vect{u},\vect{u}',\vect{w}\in\mathbb{R}^n_{+,*}$,
+    the following identities hold:
+    \begin{align}
+        d_\mathcal{H}(\vect{w}\odot\vect{u},
+                      \vect{w}\odot\vect{u}')
+        &= d_\mathcal{H}(\vect{u},\vect{u}'),\\
+        d_\mathcal{H}\left(\frac{\vect{1}_n}{\vect{u}},
+                          \frac{\vect{1}_n}{\vect{u}'}\right)
+        &= d_\mathcal{H}(\vect{u},\vect{u}').
+    \end{align}
+    Here, $\odot$ denotes componentwise multiplication
+    and division is performed componentwise.
+\end{lemma}
+\begin{proof}
+    \[
+\begin{aligned}
+d_{\mathcal H}(w\odot u,w\odot u')
+&=\log\max_{i,j}
+\frac{w_i u_i w_j u'_j}{w_j u_j w_i u'_i}\\
+&=\log\max_{i,j}
+\frac{u_i u'_j}{u_j u'_i}\\
+&=d_{\mathcal H}(u,u').
+\end{aligned}
+\]
+
+\[
+\begin{aligned}
+d_{\mathcal H}\left(\frac{\mathbf 1_n}{u},
+\frac{\mathbf 1_n}{u'}\right)
+&=\log\max_{i,j}
+\frac{u_j u'_i}{u_i u'_j}\\
+&=\log\max_{i,j}
+\frac{u_i u'_j}{u_j u'_i}\\
+&=d_{\mathcal H}(u,u').
+\end{aligned}
+\]
+\end{proof}
+
+
+
+\begin{theorem}{Birkhoff's contraction theorem}{birkhoff-contraction}
+    Let $\mat{K}\in\mathbb{R}_{>0}^{n\times m}$.
+    Then, for all $\vect{v},\vect{v}'\in\mathbb{R}_{>0}^m$,
+    \begin{equation}
+        d_\mathcal{H}(\mat{K}\vect{v},\mat{K}\vect{v}')
+        \leq \lambda(\mat{K})\,
+        d_\mathcal{H}(\vect{v},\vect{v}'),
+    \end{equation}
+    where
+    \begin{equation}
+        \lambda(\mat{K})
+        := \frac{\sqrt{\eta(\mat{K})}-1}
+                {\sqrt{\eta(\mat{K})}+1}
+        < 1
+    \end{equation}
+    and
+    \begin{equation}
+        \eta(\mat{K})
+        := \max_{i,j,k,l}
+        \frac{K_{ik}K_{jl}}{K_{jk}K_{il}}.
+    \end{equation}
+\end{theorem}
+\begin{proof}
+    See \citet{birkhoff1957}. The formulation presented here follows \citet[Theorem~4.1]{peyre2020}.
+\end{proof}
+
+
+
+\begin{proposition}{Global convergence of the Sinkhorn algorithm}{prop:sinkhorn-convergence-global}
+
+\end{proposition}
+\begin{proof}
+    
+\end{proof}
+
+% • Stopping criterion based on marginal residuals [Peyré and Cuturi, 2020, Remark 4.14]
+
+
+% • Computational complexity [Peyré and Cuturi, 2020, Remark 4.6]
+\subsubsection{Complexity}
+
+% • Numerical stability [Peyré and Cuturi, 2020, Remark 4.7]
+\subsubsection{Stability}
+
+\subsubsection{Speed-up}
