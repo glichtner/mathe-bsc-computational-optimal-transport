@@ -2,7 +2,24 @@
 \subsection{Discrete Optimal Transport}
 \label{subsec:discrete-optimal-transport}
 
+\subsubsection{Discrete Monge Problem}
+
+\begin{definition}{Discrete Measure}{discrete-measure}
+A finite, positive measure $\mu \in \mathcal{M}(X)$ is called discrite if it can be represented by 
+$$\mu = \sum_{i\in I} a_i \delta_{x_i}$$
+where $I$: countable index set, $a_i$ > 0: weights, $x_i \in X $: pairwise distinct points
+
+If $\sum_i a_i = 1$, $\mu$ is a discrete probability measure.
+\end{definition}
+
+In the following, we consider two discrete probability measures 
+$$
+\mu = \sum_i^n a_i \delta_{x_i}, \; \nu=\sum_j^m b_i \delta_{y_i}
+$$ with corresponding probability vectors $a, b$.
+for two sets of points $X:=\{x_1, \ldots, x_n\}$, $Y:=\{y_1, \ldots, y_m\}$.
+
 % -- definition push-forward measure 
+\todo{move to chapter 2?}
 \begin{definition}{Push-forward measure and push-forward operator}{push-forward}
 For a continuous map $T: \mathcal{X} \to \mathcal{Y}$ and two measures $\mu \in\mathcal{M(X)}, \nu \in \mathcal{M(Y)}$, the push-forward measure $T_\#\mu$ is defined as:
 $$
@@ -15,41 +32,61 @@ $$
 $$
 \end{definition}
 
-\begin{definition}{Discrete Measure}{discrete-measure}
-A measure $\mu \in \mathcal{M}(X)$ that can be represented by 
-$$\mu = \sum_{i\in I} a_i \delta_{x_i}$$
-$I$: countable index set, $a_i$ > 0: weights, $x_i \in X $: pairwise distinct points
+
+
+The general Monge problem introduced in Chapter \ref{subsec:monge-and-kantorovich} can now be formulated in the discrete setting.
+
+
+
+\begin{definition}{Discrete Monge optimal transport problem}{discrete-monge-problem}
+Given two discrete probability measures $\mu$ and $\nu$
+as above and a cost function $c: X \times Y \to [0,\infty)$,
+we seek a \emph{transport map} $T: X \to Y$ that pushes
+the mass from $\mu$ to $\nu$ while minimizing the total
+transport cost, i.e.
+\[
+    \min_{\substack{T:X\to Y\\T_\#\mu=\nu}}
+    \sum_{i=1}^{n} a_i c(x_i,T(x_i)),
+\]
+provided that an admissible transport map exists.
 \end{definition}
+
+The mass conservation constraint $T_\#\mu = \nu$
+is equivalent to
+\[
+    \sum_{i:T(x_i)=y_j} a_i = b_j
+    \qquad \forall j \in \{1,\ldots,m\}.
+\]
+
 
 \todo{Räume, Elemente aus Räumen konsistent benenennen}
 
-We can write the discrete variant of the Monge-Problem as follows: We have discrete probability measures 
-$$
-\mu = \sum_i^n a_i \delta_{x_i}, \; \nu=\sum_j^m b_i \delta_{y_i}
-$$
-for two sets of points $X:=\{x_1, \ldots, x_n\}$, $Y:=\{y_1, \ldots, y_m\}$.
 
 \todo{define discrete measures, $\delta$}
 
-We search for a \emph{transport map} $T: X \to Y $ that pushes the mass from $\mu$ to $\nu$ and satisfies
-$(T_\#\mu) = \nu$ and for which
-$$
-\min_T \left\{ \sum_i c(x_i, T(x_i))  \right\}
-$$
-where $c: X \times Y \to \mathbb{R}$ is the cost function, which can also be written in matrix form as $C_{i,j} := c(x_i, y_j)$
 
-\subsubsection{Kantorovich}
-A significant problem with the Monge problem is a source point $x_i$ can only be assigned to a single different location $y_j$ \todo{so?)}. To alleviate this, Kantorovich suggested a relaxation of the formulation by going from a deterministic approach - using an (injective) map $T$ - to a probabilistic approach, using a coupling matrix $P := (p_{i,j})_{ij}$, where $p_{i,j}$ is the amount of mass flowing from $x_i$ to $y_j$.
+
+\subsubsection{Discrete Kantorovich Optimal Transport Problem}
+A significant problem with the Monge problem is a source point $x_i$ can only be assigned to a single different location $y_j$ \todo{(so?)}. To alleviate this, Kantorovich suggested a relaxation of the formulation by going from a deterministic approach - using an (injective) map $T$ - to a probabilistic approach, using a coupling matrix $P := (p_{i,j})_{ij}$, where $p_{i,j}$ is the amount of mass flowing from $x_i$ to $y_j$.
 
 The set of admissible coupling matrices is then given by
 $$
 U(a,b) := \left\{ P\in \mathbb{R}^{n \times m} : P \mathbf{1}_m = a, P^\top \mathbf{1}_n = b, P \geq 0 \right\}
 $$
 
+The Kantorovich optimal transport problem then reads as
+\begin{definition}{Kantorovich optimal transport problem}{kantorovich-problem}
+\begin{equation}
+    L_C(a,b) := \min_{P\in U(a,b)} \frobenius{C}{P}
+    \label{eq:kantorovich-problem}
+\end{equation}
+\end{definition}
+
 \begin{proposition}{Properties of $U(a,b)$}{prop-u-a-b}
 $U(a,b)$ is non-empty, convex and compact.
-
-\textbf{Proof}:
+\end{proposition}
+\begin{proof}
+\leavevmode
 \begin{enumerate}
     \item \textbf{Non-emptiness:}
     Let $P:=a b^\top \in \mathbb{R}^{n \times m}$. Then $P \mathbf{1}_m = a$, $P^\top \mathbf{1}_n = b$ and  $P \geq 0$ because $a,b\geq 0$. Hence, $P \in U(a,b)$.
@@ -61,16 +98,16 @@ $U(a,b)$ is non-empty, convex and compact.
     The set \(U(a,b)\) is closed, since each equality and nonnegativity constraint defines the preimage of a closed set under a continuous linear mapping, and intersections of closed sets are closed. \todo{ausführlicher?}
     Additionally $U(a,b)$ is bounded, since $0\leq P_{i,j} \leq \sum_{k=1}^m P_{ik} = a_i \leq 1$ since $a$ is a probability vector. Following Heine-Borel theorem, $U(a,b)$ is compact
 \end{enumerate}
-   
-\end{proposition}
+\end{proof}
+
 
 \begin{corollary}{Existence of an optimal transport plan}{exist-optimal-transport-plan}
 For each cost matrix $C\in \mathbb{R}^{n \times m}$, the discrete Kantorovich Problem admits at least one optimal solution.
-
-\textbf{Proof:} The objective function
+\end{corollary}
+\begin{proof} The objective function
 $ P \mapsto \langle C, P \rangle_F $
 is continuous, and $U(a,b)$ is non-empty and compact. Using Weierstrass theorem, a minimizer exists.
-\end{corollary}
+\end{proof}
 
 \begin{equation}
     L_C(a,b) := \min_{P \in U(a,b)} \langle C,P \rangle

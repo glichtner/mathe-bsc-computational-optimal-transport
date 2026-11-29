@@ -1,4 +1,26 @@
 % Planned length: 2 pages
 \subsection{The Monge Problem and Kantorovich Relaxation}
-\label{subsec:monge-and-kantorovich}
+\label\subsubsection{Monge}
+
+The general Monge problem introduced in Chapter 1
+can now be formulated in the discrete setting.
+
+\begin{definition}{Discrete Monge optimal transport problem}{discrete-monge-problem}
+Given two finitely supported probability measures $\mu$
+and $\nu$ as above and a cost function
+$c: X \times Y \to [0,\infty)$, the discrete Monge
+optimal transport problem is given by
+\[
+    \min_{\substack{T:X\to Y\\T_\#\mu=\nu}}
+    \sum_{i=1}^{n} a_i c(x_i,T(x_i)),
+\]
+provided that an admissible transport map exists.
+\end{definition}
+
+The pairwise transport costs can be represented by
+a cost matrix $C \in \mathbb{R}^{n \times m}$ with
+entries
+\[
+    C_{ij} := c(x_i,y_j).
+\]
 

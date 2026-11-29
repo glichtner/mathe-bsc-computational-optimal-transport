@@ -16,13 +16,14 @@ For $\epsilon > 0$, the entropically regularized Kantorovich problem is defined 
 \begin{definition}{Entropically regularized Kantorovich problem}{entr-regularized-kantorovich}
 \begin{equation}
 L_C^\epsilon (a,b) := \min_{P \in U(a,b)} \frobenius{P}{C} - \epsilon H(P)
-\label{eq:regularized-kantorovich}
+\label{eq:entr-regularized-kantorovich}
 \end{equation}
 \end{definition}
 
 
 % Existence, uniqueness, and positivity of the discrete regularized solution for ε > 0, finite
 % costs, and strictly positive marginal weights + Proof; Section 4.1 + Proposition 4.3
+% Scaling representation of the optimal coupling [Peyré and Cuturi, 2020, Proposition 4.3]
 
 \begin{proposition}{Existence, uniqueness, and characterization of the regularized solution}{unique-solution-regularized-kantorovich}
 
@@ -30,37 +31,285 @@ Let $\epsilon > 0$, $C \in \mathbb{R}^{n \times m}$,
 and let $a$ and $b$ be probability vectors with strictly positive entries.
 
 
-The entropically regularized Kantorovich problem \eqref{eq:regularized-kantorovich} has a unique solution with strictly positives entries of the form
+The entropically regularized Kantorovich problem \eqref{eq:entr-regularized-kantorovich} has a unique solution with strictly positive entries of the form
 \begin{equation}
     P_{i,j} = u_i \exp{\left ( -\frac{C_{i,j}}{\epsilon} \right )} v_j \quad \forall i \in [n], j \in [m]
+    \label{eq:entropic-regularization-form}
 \end{equation}
 with some scaling variables $u \in \mathbb{R}_+^n, v \in \mathbb{R}_+^m$.
-
-\textbf{Proof:} 
-\begin{enumerate}
-    \item \textbf{Existence:} $U(a,b)$ is non-empty and compact \todo{ref}, and the objective function $F_\epsilon(P) := \langle C, P \rangle_F - \epsilon H(P)$ is continuous. By the Weierstrass extreme value theorem, there exists a minimizer.
-    \item \textbf{Uniqueness of solution:} $h: [0,\infty) \to \mathbb{R}, h: x \mapsto x(\log(x) -1)$ is a strictly convex function, because $\forall x>0$ $h'(x) = \log x$ and $h''(x) = \frac{1}{x} >0$. Therefore, $-H(P) = \sum_{i,j} h(P_{i,j})$ is strictly convex. As $P\mapsto \langle C, P \rangle_F$ is linear and $\epsilon > 0$, $F_\epsilon$ is also strictly convex.
-   A strictly convex function on a convex set has at most one minimizer. As we know that $U(a,b)$ is convex and contains a solution of \eqref{eq:regularized-kantorovich}, this solution is unique.
-\end{enumerate}
-\todo{was ist (strictly) konvex; was ist $\langle , \rangle_f$, warum ist h auch auf 0 strictly konvex}
-
-\todo{strict positivity}
-
-\todo{solution form}
-
 \end{proposition}
+
+\begin{proof}
+\leavevmode
+\begin{enumerate}
+    \item \textbf{Existence:} $U(a,b)$ is non-empty and compact \todo{ref}, and the objective function $F_\epsilon(P) := \langle C, P \rangle_F - \epsilon H(P)$ is continuous. By the Weierstrass extreme value theorem, a minimizer exists.
+    
+    \item \textbf{Uniqueness of solution:} $h: [0,\infty) \to \mathbb{R}, h: x \mapsto x(\log(x) -1)$ is a strictly convex function, because $\forall x>0: h'(x) = \log x$ and $h''(x) = \frac{1}{x} >0$. Therefore, $-H(P) = \sum_{i,j} h(P_{i,j})$ is strictly convex. As $P\mapsto \langle C, P \rangle_F$ is linear and $\epsilon > 0$, $F_\epsilon$ is also strictly convex.
+   A strictly convex function on a convex set has at most one minimizer. As we know that $U(a,b)$ is convex and contains a solution of \eqref{eq:entr-regularized-kantorovich}, this solution is unique. \todo{x=0?}
+
+    \item\textbf{Strict positivity:} Let $P^* \in \mathbb{R}^{n\times m}$ be a minimizer of \eqref{eq:entr-regularized-kantorovich} with at least one zero entry. We know that $Q:=a b^\top$ is also in $U(a,b)$, and $U(a,b)$ is convex, hence $P(\lambda) := (1-\lambda) \cdot P^* + (\lambda) Q \in U(a,b) \; \forall \lambda \in [0,1]$. 
+    Now, 
+    \begin{align*}
+    \lim_{\lambda \to 0^+} \frac{d}{d\lambda } F_\epsilon(P(\lambda ))
+    &= \lim_{\lambda \to 0^+} \frac{d}{d\lambda}
+        \left(\langle C,P(\lambda )\rangle_F - \epsilon H(P(\lambda ))\right) \\
+    &= \lim_{\lambda \to 0^+}
+        \left(
+            \underbrace{\frac{d}{d\lambda }\langle C,P(\lambda )\rangle_F}
+            _{=\langle C,Q-P^*\rangle_F \in \mathbb{R}}
+            + \epsilon \sum_{i=1}^n \sum_{j=1}^m
+            \frac{d}{d\lambda}
+            \underbrace{
+                P_{i,j}(\lambda )\left(\log(P_{i,j}(\lambda ))-1\right)
+            }_{=:h(P_{i,j}(\lambda))}
+        \right) \\
+    &= -\infty.
+    \end{align*}
+
+    The last equality follows from the chain rule,
+    \[
+        \frac{d}{d\lambda} h(P_{i,j}(\lambda))
+        = (Q_{i,j}-P^*_{i,j})\log(P_{i,j}(\lambda)),
+    \]
+    which converges to $-\infty$ as $\lambda \to 0^+$
+    for each entry with $P^*_{i,j}=0$, and to a finite
+    value for all other entries. It follows that $F_\epsilon(P(\lambda)) < F_\epsilon(P^*)$ for sufficiently small $\lambda$, which contradicts the minimality of $F_\epsilon(P^*)$. Hence, all entries of $P^*$ strictly positive.
+
+    \item\textbf{Characterization of the solution:} We're minimizing the target function $F_\epsilon(P)$ under the constraint that $P\in U(a,b)$, i.e. P must satisfy $P1_m=a$ (row constraints), $P^\top 1_n = b$ (column constraints) and $P_{ij} \geq 0$. The latter is fulfilled because the optimal solution has strictly positive entries. Therefore, we can establish the Lagrange function for two Lagrange multipliers $f \in \mathbb{R}^n$ and $g \in \mathbb{R}^m$ for the row and column constraints, respectively. The Lagrangian is then
+    $$
+    \mathcal L(P,f,g) = F_\epsilon(P) - \langle f,P\mathbf 1_m-a\rangle - \langle g,P^\top\mathbf 1_n-b\rangle.
+    $$
+    By the Lagrange multiplier theorem, $\nabla_P\mathcal L(P^*,f,g)=0$ for the optimal solution, so the partial derivative of $\mathcal{L}$ w.r.t. each $P_{ij}$ must vanish.
+
+\begin{itemize}
+    \item \textbf{Transport cost:}
+    \[
+        \frac{\partial}{\partial P_{ij}} \langle C,P\rangle_F
+        = \frac{\partial}{\partial P_{ij}}
+        \sum_{k=1}^n \sum_{\ell=1}^m C_{k\ell}P_{k\ell}
+        = C_{ij}.
+    \]
+
+    \item \textbf{Entropy regularization:}
+    \[
+        \frac{\partial}{\partial P_{ij}} \left(-\epsilon H(P)\right)
+        = \epsilon \frac{\partial}{\partial P_{ij}}
+        \sum_{k=1}^n \sum_{\ell=1}^m P_{k\ell}\left(\log(P_{k\ell})-1\right)
+        = \epsilon \log(P_{ij}).
+    \]
+
+    \item \textbf{Row constraints:}
+    \[
+        \frac{\partial}{\partial P_{ij}} \left(-\langle f,P\mathbf{1}_m-a\rangle\right)
+        = -\frac{\partial}{\partial P_{ij}}
+        \sum_{k=1}^n f_k\left(\sum_{\ell=1}^m P_{k\ell}-a_k\right)
+        = -f_i.
+    \]
+
+    \item \textbf{Column constraints:}
+    \[
+        \frac{\partial}{\partial P_{ij}} \left(-\langle g,P^\top\mathbf{1}_n-b\rangle\right)
+        = -\frac{\partial}{\partial P_{ij}}
+        \sum_{\ell=1}^m g_\ell\left(\sum_{k=1}^n P_{k\ell}-b_\ell\right)
+        = -g_j.
+    \]
+\end{itemize}
+
+    It follows that 
+\[
+\begin{aligned}
+    &\phantom{\implies}\quad C_{ij}+\epsilon\log(P^*_{ij})-f_i-g_j = 0 \\[6pt]
+    &\implies\quad \log(P^*_{ij}) = \frac{f_i+g_j-C_{ij}}{\epsilon} \\[6pt]
+    &\implies\quad P^*_{ij} = \exp\left(\frac{f_i}{\epsilon}\right)
+    \exp\left(-\frac{C_{ij}}{\epsilon}\right)
+    \exp\left(\frac{g_j}{\epsilon}\right).
+\end{aligned}
+\]
+    This yields \eqref{eq:entropic-regularization-form} with
+$u_i := \exp\left(\frac{f_i}{\epsilon}\right)$ and
+$v_j := \exp\left(\frac{g_j}{\epsilon}\right)$.
+       
+\end{enumerate}
+
+\end{proof}
+
+
+\todo{satz von lagrange lernen}
+\todo{was ist (strictly) konvex; warum ist h auch auf 0 strictly konvex}
+
+
+
+
 
 
 % representation of regularized OT as KL projection onto U(a,b) Eq 4.7
 
-\begin{definition}{Kullback-Leibler divergence}{kl-divegence}
+\subsubsection{Representation of the regularized OT as the Kullback-Leibler projection onto $U(a,b)$}
+We begin by defining the Kullback-Leibler (KL) divergence and the Gibbs kernel:
+\begin{definition}{Kullback-Leibler divergence}{kl-divergence}
 \begin{equation}
-KL(P|K) :=  \sum_{i=1}^n \sum_{j=1}^m \log \left ( \frac{P_{i,j}}{K_{i,j}} \right ) - P_{i,j} + K_{i,j}
+\operatorname{KL}(P|K) :=  \sum_{i=1}^n \sum_{j=1}^m P_{ij} \log \left ( \frac{P_{i,j}}{K_{i,j}} \right ) - P_{i,j} + K_{i,j}
 \label{eq:kl-divergence}
 \end{equation}
 \end{definition}
 
-% Scaling representation of the optimal coupling [Peyré and Cuturi, 2020, Proposition 4.3]
+\begin{definition}{Gibbs Kernel}{gibbs-kernel}
+\[
+K_{ij}:=\exp\left(-\frac{C_{ij}}{\epsilon}\right)
+\]
+\end{definition}
+
+The optimal solution of the entropically regularized Kantorovich problem can now be interpreted as the transport plan that minimizes the KL-divergence to the Gibbs kernel.
+
+\begin{proposition}{KL projection of the Gibbs kernel}{kl-projection-gibbs}
+The unique, optimal solution $P^*$ of the entropically regularized Kantorovich problem can also be written as the Kullback-Leibler projections of the Gibbs Kernel K onto $U(a,b)$
+\[
+P^*=
+\operatorname{Proj}_{U(a,b)}^{\operatorname{KL}}(K)
+:=
+\operatorname*{argmin}_{P\in U(a,b)} \operatorname{KL}(P\mid K)
+\]
+\end{proposition}
+\begin{proof}
+    $$
+    \begin{aligned}
+     \operatorname{KL}(P\mid K) 
+    &= \sum_{i=1}^n \sum_{j=1}^m \left (P_{ij} \log \left ( \frac{P_{i,j}}{K_{i,j}} \right ) - P_{i,j} + K_{i,j} \right )\\
+    &= \sum_{i=1}^n \sum_{j=1}^m \left (P_{ij} \log P_{i,j} - P_{ij} \log K_{i,j} - P_{i,j} + K_{i,j} \right ) \\
+    &= \sum_{i=1}^n \sum_{j=1}^m \left (P_{ij} (\log P_{ij} -1 ) + \frac{1}{\epsilon} P_{ij} C_{ij}  + K_{i,j}  \right )\\
+    &= -H(P) + \frac{1}{\epsilon} \frobenius{C}{P} + \sum_{i=1}^n  \sum_{j=1}^m K_{i,j} \\
+    &=\frac{1}{\epsilon} \left ( \frobenius{C}{P} -\epsilon H(P) \right ) + \sum_{i=1}^n  \sum_{j=1}^m K_{i,j} \\
+    \end{aligned}
+    $$
+Because $\sum_{i,j} K_{i,j}$ is constant with respect to $P$, it follows that:
+\begin{equation*}
+    \operatorname*{argmin}_{P\in U(a,b)}  \operatorname{KL}(P\mid K) = \operatorname*{argmin}_{P\in U(a,b)} F_\epsilon(P) = P^*
+    \qedhere
+\end{equation*}
+\end{proof}
+
+
+\subsubsection{Limit behavior of the regularized solution}
+We need to established that entropic regularization is actually a reasonable approach, i.e. that it converges to the optimal solution of the unregularized Kantorovich problem.
+
+\begin{proposition}{Convergence with $\epsilon$}{entr-regularization-convergence}
+    The optimal solution $P^*_\epsilon$ of the entropically regularized Kantorovich problem converges to the unique maximum-entropy solution among all optimal solutions $P^*$ of the unregularized problem as $\epsilon \to 0$.
+\end{proposition}
+\begin{proof}
+    Let $P^*$ be an arbitrary optimal solution of the unregularized Kantorovich problem \eqref{eq:kantorovich-problem} and $P^*_\epsilon$ the optimal solution of the entropically regularized Kantorovich problem \eqref{eq:entr-regularized-kantorovich}. 
+    
+    Because $P^* \in \argmin\limits_{P\in U(a,b)} \frobenius{C}{P}$ and both $P^*, P^*_\epsilon \in U(a,b)$ it follows that
+    \begin{equation}
+        \frobenius{C}{P^*} \leq \frobenius{C}{P^*_\epsilon}
+        \label{eq:entr-kant-frobenius}
+    \end{equation}
+    Similarly, because $P_\epsilon^* = \argmin\limits_{P\in U(a,b)} F_\epsilon(P)$ it follows that
+    \begin{align*}
+            F_\epsilon(P_\epsilon^*) &\leq F_\epsilon(P^*) \\
+            \iff \frobenius{C}{P_\epsilon^*}-\epsilon H(P_\epsilon^*) &\leq \frobenius{C}{P^*}-\epsilon H(P^*)
+    \end{align*}
+
+    Combining these two inequalities and rearranging yields
+    \begin{equation}
+        0 \leq \frobenius{C}{P_\epsilon^*}
+        - \frobenius{C}{P^*}
+        \leq \epsilon \left(H(P_\epsilon^*) - H(P^*)\right).
+        \label{eq:entr-kant-convergence-sandwich}
+    \end{equation}
+
+    
+    Now consider an arbitrary sequence $(\epsilon_l)_l$ with $\epsilon_l \to 0$ and $\epsilon_l > 0$.    
+    Let $P^*_{\epsilon_l}$ be the optimal solution of the associated regularized Kantorovich problem. 
+    We need to show that  $(P^*_{\epsilon_l})_{l\in\mathbb{N}}$ converges to a unique optimal solution of the unregularized Kantorovich problem independent of the choice of $(\epsilon_l)_l$.
+
+
+    We know that $P^*_{\epsilon_l} \in U(a,b)$ for all $l\in\mathbb{N}$ and because $U(a,b)$ is compact, it follows that there exists a convergent subsequence $P^*_{\epsilon_{l_k}} \xrightarrow{k\to\infty} \bar{P} \in U(a,b)$. We need to show that $\bar{P}$ is an optimal solution of the unregularized problem.    
+    Because $H$ is a continuous function and $U(a,b)$ is compact, $H$ is bounded on $U(a,b)$, which means that the right side of \eqref{eq:entr-kant-convergence-sandwich} goes to 0 as $\epsilon \to 0$. 
+    By the sandwich theorem and the continuity of the Frobenius inner product, it follows that $\frobenius{C}{\bar P}=\frobenius{C}{P^*}$,  i.e. $\bar P$ is an optimal solution of the unregularized problem.
+
+
+    Next we need to show that $(P^*_{\epsilon_l})$ converges as a whole. From \eqref{eq:entr-kant-convergence-sandwich} it follows that $H(P_\epsilon^*) \geq H(P^*)$ (because $\epsilon > 0 $ and the right-hand side needs to be non-negative), and by passing to the limit, $H(\bar{P}) \geq H(P^*)$. This means that $\bar{P}$ is a solution with maximum entropy among the optimal solutions of the unregularized problem.
+    
+    The set of optimal solutions of the unregularized
+    problem is convex: For any two optimal solutions
+    $P_1,P_2$ and $\lambda\in[0,1]$, their convex
+    combination belongs to $U(a,b)$ and satisfies
+    \begin{align*}
+        \frobenius{C}{\lambda P_1+(1-\lambda)P_2}
+        &= \lambda\frobenius{C}{P_1}
+        +(1-\lambda)\frobenius{C}{P_2}\\
+        &= L_C(a,b).
+    \end{align*}
+
+       
+
+Since $H$ is strictly concave (because $-H$ is strictly convex), it follows that the
+maximum-entropy solution $\bar{P}$ is unique.
+As the same argument applies to every convergent
+subsequence, all convergent subsequences of
+$(P^*_{\epsilon_l})$ have the same limit.
+By compactness of $U(a,b)$, it follows that
+\[
+    P^*_{\epsilon_l} \xrightarrow{l\to\infty} \bar{P}.
+\]
+    
+    Since $(\epsilon_\ell)_{\ell\in\mathbb{N}}$ was chosen
+    arbitrarily and $\bar{P}$ is independent of this
+    choice, we conclude that
+    \begin{equation*}
+        P^*_\epsilon \xrightarrow{\epsilon\to0^+} \bar{P}.
+        \qedhere
+    \end{equation*}
+    
+\end{proof}
+
+
+\todo{prüfen!}
+\begin{proposition}{Convergence as $\epsilon\to\infty$}{entr-regularization-convergence-infty}
+    The optimal solution $P_\epsilon^*$ of the entropically
+    regularized Kantorovich problem converges to the
+    independent coupling $ab^\top$ as $\epsilon\to\infty$.
+\end{proposition}
+\begin{proof}
+    Let $Q=ab^\top$ be the independent coupling.
+    Due to the marginal constraints, for any $P\in U(a,b)$
+    we have
+    \[
+        \operatorname{KL}(P\mid Q)=H(Q)-H(P)\geq 0,
+    \]
+    with equality if and only if $P=Q$.
+    Hence, $Q$ is the unique maximizer of $H$ over $U(a,b)$.
+
+    By optimality of $P_\epsilon^*$, we have
+    \[
+        F_\epsilon(P_\epsilon^*) \leq F_\epsilon(Q).
+    \]
+    Rearranging and dividing by $\epsilon$ yields
+    \[
+        0 \leq H(Q)-H(P_\epsilon^*)
+        \leq \frac{1}{\epsilon}
+        \left(\frobenius{C}{Q}
+        -\frobenius{C}{P_\epsilon^*}\right).
+    \]
+
+    Since $U(a,b)$ is compact and the objective function
+    of the unregularized problem is continuous, the
+    right-hand side tends to zero as $\epsilon\to\infty$.
+    By the sandwich theorem,
+    \[
+        H(P_\epsilon^*)\xrightarrow{\epsilon\to\infty} H(Q).
+    \]
+
+    By compactness of $U(a,b)$, continuity of $H$ and
+    uniqueness of the entropy maximizer, using the same
+    subsequence argument as in
+    Proposition~\ref{prop:entr-regularization-convergence},
+    we conclude that
+    \begin{equation*}
+        P_\epsilon^*\xrightarrow{\epsilon\to\infty}ab^\top.
+        \qedhere
+    \end{equation*}
+\end{proof}
 
 % Convergence as ϵ → 0 of regularized solution to the maximum-entropy optimizer of the unre-
 % gularized problem + proof [Peyré and Cuturi, 2020, Proposition 4.1]

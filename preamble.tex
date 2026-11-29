@@ -22,6 +22,7 @@
 \usepackage[most]{tcolorbox}
 \usepackage[authoryear]{natbib}
 \usepackage{hyperref}
+
 \bibliographystyle{plainnat}
 
 \setlist[itemize]{itemsep=2pt, parsep=0pt}
@@ -127,7 +128,14 @@
 \newcommand{\frobenius}[2]{\left\langle #1, #2 \right\rangle_F}
 
 \DeclareMathOperator*{\wlim}{w-lim}
-\renewenvironment{proof}[1][\proofname]{{\bfseries #1.}}{}
+%\renewenvironment{proof}[1][\proofname]{{\bfseries #1.}}{}
+\addto\captionsenglish{%
+    \renewcommand{\proofname}{\normalfont\bfseries Proof}%
+}
+
+\addto\captionsngerman{%
+    \renewcommand{\proofname}{\normalfont\bfseries Beweis}%
+}
 
 \expandafter\def\expandafter\normalsize\expandafter{%
     \normalsize%
@@ -136,3 +144,9 @@
     \setlength\abovedisplayshortskip{4pt}%
     \setlength\belowdisplayshortskip{4pt}%
 }
+
+
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
