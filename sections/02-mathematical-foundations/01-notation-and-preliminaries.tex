@@ -1,6 +1,113 @@
-% Planned length: 2 pages
 \subsection{Notation and Preliminaries}
 \label{subsec:notation-and-preliminaries}
 
-\frobenius{\cdot}{\cdot}
-\diag(v)
+\begin{longtable}{@{}p{0.25\textwidth}p{0.68\textwidth}@{}}
+    \toprule
+    \textbf{Notation} & \textbf{Description} \\
+    \midrule
+    \endhead
+
+    \multicolumn{2}{@{}l}{\textit{Sets and spaces}} \\[4pt]
+
+    $\mathbb{R}_{\geq 0}$
+    & Nonnegative real numbers, $[0,\infty)$. \\
+
+    $\mathbb{R}_{>0}$
+    & Strictly positive real numbers, $(0,\infty)$. \\
+
+    $\mathbb{R}_{\geq 0}^n$
+    & Vectors with nonnegative entries. \\
+
+    $\mathbb{R}_{>0}^n$
+    & Vectors with strictly positive entries. \\
+
+    $\mathbb{R}_{\geq 0}^{n \times m}$
+    & Matrices with nonnegative entries. \\
+
+    $\mathbb{R}_{>0}^{n \times m}$
+    & Matrices with strictly positive entries. \\
+
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{Vectors and matrices}} \\[4pt]
+
+    $\vect{u}, \vect{v}$
+    & Vectors, denoted by bold lowercase letters. \\
+
+    $\mat{A}, \mat{B}$
+    & Matrices, denoted by bold uppercase letters. \\
+
+    $u_i$, $A_{ij}$
+    & The $i$-th entry of a vector and the $(i,j)$-th
+      entry of a matrix, respectively. \\
+
+    $\vect{1}_n$
+    & Vector of dimension $n$ with all entries equal to one. \\
+
+    $\mat{I}_n$
+    & Identity matrix of dimension $n \times n$. \\
+
+    $\mat{A}^\top$
+    & Transpose of matrix $\mat{A}$. \\
+
+    $\diag(\vect{u})$
+    & Diagonal matrix with the entries of $\vect{u}$
+      on its main diagonal. \\
+
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{Operations}} \\[4pt]
+
+    $\frobenius{\mat{A}}{\mat{B}}$
+    & Frobenius inner product:
+      $\frobenius{\mat{A}}{\mat{B}}
+      = \sum_{i,j} A_{ij} B_{ij}
+      = \operatorname{tr}(\mat{A}^\top \mat{B})$. \\
+
+    $\elemmul{\vect{u}}{\vect{v}}$
+    & Componentwise multiplication:
+      $\bigl(\elemmul{\vect{u}}{\vect{v}}\bigr)_i
+      = u_i v_i$. \\[4pt]
+
+    $\elemdiv{\vect{u}}{\vect{v}}$
+    & Componentwise division:
+      $\bigl(\elemdiv{\vect{u}}{\vect{v}}\bigr)_i
+      = u_i/v_i$,
+      provided that $v_i \neq 0$ for all $i$. \\[4pt]
+
+    $\exp(\vect{u})$, $\exp(\mat{A})$
+    & Componentwise application of the exponential function. \\
+
+    $\log(\vect{u})$, $\log(\mat{A})$
+    & Componentwise application of the natural logarithm,
+      defined for strictly positive entries. \\
+
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{Norms and distances}} \\[4pt]
+
+    $\|\vect{u}\|_1$
+    & $\ell^1$ norm:
+      $\|\vect{u}\|_1 = \sum_i |u_i|$. \\
+
+    $\|\vect{u}\|_2$
+    & Euclidean norm:
+      $\|\vect{u}\|_2 = \sqrt{\sum_i u_i^2}$. \\
+
+    $\|\vect{u}\|_\infty$
+    & Maximum norm:
+      $\|\vect{u}\|_\infty = \max_i |u_i|$. \\
+
+    $\|\mat{A}\|_{\max}$
+    & Entrywise maximum norm:
+      $\|\mat{A}\|_{\max} = \max_{i,j}|A_{ij}|$. \\
+
+    $\|\mat{A}\|_F$
+    & Frobenius norm:
+      $\|\mat{A}\|_F = \sqrt{\sum_{i,j} A_{ij}^2}$. \\
+
+    $\dhilbert{\vect{u}}{\vect{v}}$
+    & Hilbert projective metric:
+      $\dhilbert{\vect{u}}{\vect{v}}
+      = \log\max_{i,j}\frac{u_i v_j}{u_j v_i}$,
+      for strictly positive vectors. \\
+
+    \bottomrule
+\end{longtable}(Pϵ(ℓ)​)ij​=ui(ℓ)​(Kϵ​)ij​vj(ℓ)​

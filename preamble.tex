@@ -24,6 +24,8 @@
 \usepackage{hyperref}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage{longtable}
+\usepackage{array}
 
 \bibliographystyle{plainnat}
 
@@ -151,6 +153,14 @@
 \DeclareMathOperator*{\argmin}{arg\,min}
 \DeclareMathOperator*{\argmax}{arg\,max}
 \DeclareMathOperator*{\diag}{diag}
+
+% element-wise multiplication/divison with own symbol
+\newcommand{\elemdiv}[2]{#1 \oslash #2}
+\newcommand{\elemmul}[2]{#1 \odot #2}
+\newcommand{\dhilbert}[2]{d_\mathcal{H}\left ( #1, #2 \right)}
+
+% element-wise divison as fraction
+%\newcommand{\elemdiv}[2]{\frac{#1}{#2}}
 
 \newcommand{\vect}[1]{\mathbf{#1}}
 \newcommand{\mat}[1]{\mathrm{#1}}

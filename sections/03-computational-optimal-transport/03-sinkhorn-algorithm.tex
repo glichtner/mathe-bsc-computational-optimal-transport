@@ -6,26 +6,67 @@
 
 % • Definition of the iterative algorithm [Peyré and Cuturi, 2020, Section 4.2]
 
-The factorization of the optimal solution of the regularized Kantorovich problem \eqref{eq:entropic-regularization-form} can be written in matrix form as
+The factorization of the optimal solution of the regularized
+Kantorovich problem \eqref{eq:entropic-regularization-form}
+can be written in matrix form as
 \begin{equation}
-    \mat{P}^*_\epsilon = \diag(u) \mat{K}_\epsilon \diag(v)
+    \mat{P}^*_\epsilon
+    = \diag(\vect{u}) \mat{K}_\epsilon \diag(\vect{v}),
 \end{equation}
-where $\mat{K}_\epsilon$ is the Gibbs Kernel \eqref{eq:gibbs-kernel}.
-Because $\mat{P}^*_\epsilon \in U(a,b)$, the row and column constraints must be satisfied:
-$$
-\mat{P}^*_\epsilon \vect{1}_m = \vect{a} \quad \text{and} \quad (\mat{P}^*_\epsilon)^\top \vect{1}_n = \vect{b}
-$$
-Substituting the matrix form of $\mat{P}^*_\epsilon$ yields
-$$
-\diag(\vect{u}) \mat{K}_\epsilon \vect{v} = \vect{a} \quad \text{and} \quad \diag(\vect{v}) \mat{K}_\epsilon^\top \vect{u} = \vect{b}
-$$
-From which get by rearranging
-$$
-\vect{u} = \frac{\vect{a}}{\mat{K}_\epsilon\vect{v}}  \quad \text{and} \quad \vect{v} = \frac{\vect{b}}{\mat{K}_\epsilon^\top\vect{u}} 
-$$
-where the division is performed componentwise.
+where $\mat{K}_\epsilon$ is the Gibbs kernel
+\eqref{eq:gibbs-kernel} and $\vect{u}$ and $\vect{v}$
+are strictly positive scaling vectors.
 
-The problem is that $\vect{u}$ depends on $\vect{v}$ and vice-versa. Therefore, Sinkhorn's algorithms updates estimates for the two vectors alternating:
+Since $\mat{P}^*_\epsilon \in U(\vect{a},\vect{b})$,
+the marginal constraints must be satisfied:
+\[
+    \mat{P}^*_\epsilon \vect{1}_m = \vect{a}
+    \quad \text{and} \quad
+    (\mat{P}^*_\epsilon)^\top \vect{1}_n = \vect{b}.
+\]
+Substituting the factorization of $\mat{P}^*_\epsilon$ yields
+\[
+    \diag(\vect{u}) \mat{K}_\epsilon \vect{v} = \vect{a}
+    \quad \text{and} \quad
+    \diag(\vect{v}) \mat{K}_\epsilon^\top \vect{u} = \vect{b}.
+\]
+Using componentwise multiplication, these equations can be written as
+\[
+    \elemmul{\vect{u}}{(\mat{K}_\epsilon\vect{v})} = \vect{a}
+    \quad \text{and} \quad
+    \elemmul{\vect{v}}{(\mat{K}_\epsilon^\top\vect{u})} = \vect{b}.
+\]
+Rearranging these equations yields
+\[
+    \vect{u} = \elemdiv{\vect{a}}{\mat{K}_\epsilon\vect{v}}
+    \quad \text{and} \quad
+    \vect{v} = \elemdiv{\vect{b}}{\mat{K}_\epsilon^\top\vect{u}},
+\]
+where division is performed componentwise.
+
+\todo{should we use this symbol for component-wise division?}
+
+Since $\vect{u}$ depends on $\vect{v}$ and vice versa,
+the Sinkhorn algorithm computes the two scaling vectors
+iteratively by alternating between the two equations.
+Starting from a strictly positive initial vector
+$\vect{v}^{(0)}$ (e.g., $\vect{1}_m$), the iterations are
+defined for $\ell = 0,1,2,\ldots$ as
+\begin{equation}
+    \boxed{
+        \begin{aligned}
+            \vect{u}^{(\ell+1)}
+            &= \elemdiv{\vect{a}}
+                {\mat{K}_\epsilon\vect{v}^{(\ell)}}, \\[4pt]
+            \vect{v}^{(\ell+1)}
+            &= \elemdiv{\vect{b}}
+                {\mat{K}_\epsilon^\top\vect{u}^{(\ell+1)}}.
+        \end{aligned}
+    }
+    \label{eq:sinkhorn-iterations}
+\end{equation}
+
+
 
 \begin{algorithm}[H]
     \caption{Sinkhorn algorithm}
@@ -52,108 +93,399 @@ The problem is that $\vect{u}$ depends on $\vect{v}$ and vice-versa. Therefore, 
             \mat{K}_\epsilon\diag(\vect{v})$
     \end{algorithmic}
 \end{algorithm}
+
 \todo{make sure this algo definition fits the rest of the here described stuff}
+
+\todo{abbildung convergence?}
 
 % • Convergence [Peyré and Cuturi, 2020, Remark 4.14, Theorem 4.2] + proof
 % – Hilbert’s projective metric [Peyré and Cuturi, 2020, Remark 4.12]
 % – Positive-matrix contraction theorem (without proof) [Peyré and Cuturi, 2020, Theorem 4.1]
+
 \subsubsection{Convergence}
 
 \begin{definition}{Hilbert projective metric}{def:hilbert-projective-metric}
-    For two strictly positive (elementwise) vectors $\vect{u},\vect{u}'$, the Hilbert projectiv metric is defined as
-    \begin{equation}
-        d_\mathcal{H}(\vect{u}, \vect{u}') := \log\max_{i,j} \frac{\vect{u}_i\vect{u}'_j}{\vect{u}_j\vect{u}'_i}
-    \end{equation}
-    \todo{ref}
-    \todo{d_h ist distance on projectice conde R^n_+,* / ~}
+For vectors $\vect{u}, \vect{v} \in \mathbb{R}_{>0}^n$,
+the Hilbert projective metric is defined as
+\[
+    d_\mathcal{H}(\vect{u}, \vect{v})
+    := \log \max_{i,j} \frac{u_i v_j}{u_j v_i} = \max_i \log \frac{u_i}{v_i}
+    - \min_i \log \frac{u_i}{v_i}.
+\]
+\todo{compare to "hilbert's original metric?" / show that it is a metric?}
+
+
 \end{definition}
 
-
-
-\begin{lemma}{Invariance properties of the Hilbert metric}{invariance-prop-hilbert-metric}
-    For any strictly positive vectors
-    $\vect{u},\vect{u}',\vect{w}\in\mathbb{R}^n_{+,*}$,
-    the following identities hold:
-    \begin{align}
-        d_\mathcal{H}(\vect{w}\odot\vect{u},
-                      \vect{w}\odot\vect{u}')
-        &= d_\mathcal{H}(\vect{u},\vect{u}'),\\
-        d_\mathcal{H}\left(\frac{\vect{1}_n}{\vect{u}},
-                          \frac{\vect{1}_n}{\vect{u}'}\right)
-        &= d_\mathcal{H}(\vect{u},\vect{u}').
-    \end{align}
-    Here, $\odot$ denotes componentwise multiplication
-    and division is performed componentwise.
-\end{lemma}
-\begin{proof}
-    \[
-\begin{aligned}
-d_{\mathcal H}(w\odot u,w\odot u')
-&=\log\max_{i,j}
-\frac{w_i u_i w_j u'_j}{w_j u_j w_i u'_i}\\
-&=\log\max_{i,j}
-\frac{u_i u'_j}{u_j u'_i}\\
-&=d_{\mathcal H}(u,u').
-\end{aligned}
-\]
-
+\begin{remark}{Invariance of the Hilbert metric}{hilbert-invariance}
+For all $\vect{u}, \vect{v}, \vect{w} \in \mathbb{R}_{>0}^n$,
+the Hilbert metric satisfies
 \[
-\begin{aligned}
-d_{\mathcal H}\left(\frac{\mathbf 1_n}{u},
-\frac{\mathbf 1_n}{u'}\right)
-&=\log\max_{i,j}
-\frac{u_j u'_i}{u_i u'_j}\\
-&=\log\max_{i,j}
-\frac{u_i u'_j}{u_j u'_i}\\
-&=d_{\mathcal H}(u,u').
-\end{aligned}
+    d_\mathcal{H}\left(
+        \elemdiv{\vect{w}}{\vect{u}},
+        \elemdiv{\vect{w}}{\vect{v}}
+    \right)
+    = d_\mathcal{H}(\vect{u},\vect{v}).
 \]
-\end{proof}
-
-
+This follows directly from
+\(
+    \frac{w_i/u_i}{w_i/v_i} = \frac{v_i}{u_i}
+\)
+and the symmetry of $d_\mathcal{H}$.
+\end{remark}
 
 \begin{theorem}{Birkhoff's contraction theorem}{birkhoff-contraction}
-    Let $\mat{K}\in\mathbb{R}_{>0}^{n\times m}$.
-    Then, for all $\vect{v},\vect{v}'\in\mathbb{R}_{>0}^m$,
-    \begin{equation}
-        d_\mathcal{H}(\mat{K}\vect{v},\mat{K}\vect{v}')
-        \leq \lambda(\mat{K})\,
-        d_\mathcal{H}(\vect{v},\vect{v}'),
-    \end{equation}
-    where
-    \begin{equation}
-        \lambda(\mat{K})
-        := \frac{\sqrt{\eta(\mat{K})}-1}
-                {\sqrt{\eta(\mat{K})}+1}
-        < 1
-    \end{equation}
-    and
-    \begin{equation}
-        \eta(\mat{K})
-        := \max_{i,j,k,l}
-        \frac{K_{ik}K_{jl}}{K_{jk}K_{il}}.
-    \end{equation}
+Let $\mat{K} \in \mathbb{R}_{>0}^{n \times m}$.
+Then, for all $\vect{u},\vect{v} \in \mathbb{R}_{>0}^m$,
+\begin{equation}
+    \boxed{
+        d_\mathcal{H}(\mat{K}\vect{u},\mat{K}\vect{v})
+        \leq \lambda(\mat{K})d_\mathcal{H}(\vect{u},\vect{v})
+    }
+    \label{eq:birkhoff-contraction}
+\end{equation}
+where
+\[
+    \lambda(\mat{K}) :=
+    \frac{\sqrt{\eta(\mat{K})}-1}{\sqrt{\eta(\mat{K})}+1}<1,
+    \qquad
+    \eta(\mat{K}) :=
+    \max_{\substack{1\leq i,j\leq n\\1\leq k,l\leq m}}
+    \frac{K_{i,k}K_{j,l}}{K_{j,k}K_{i,l}}.
+\]
 \end{theorem}
 \begin{proof}
-    See \citet{birkhoff1957}. The formulation presented here follows \citet[Theorem~4.1]{peyre2020}.
+    See \citet{birkhoffExtensionsJentzschsTheorem1957}. The formulation presented here follows \citet[Theorem~4.1]{peyreComputationalOptimalTransport2020}.
 \end{proof}
 
 
 
-\begin{proposition}{Global convergence of the Sinkhorn algorithm}{prop:sinkhorn-convergence-global}
+\begin{proposition}{Global convergence of the Sinkhorn algorithm}{sinkhorn-convergence-global}
 
+Let $\vect{a} \in \mathbb{R}_{>0}^n$ and
+$\vect{b} \in \mathbb{R}_{>0}^m$ be marginal vectors with
+\(
+    \sum_{i=1}^n a_i = \sum_{j=1}^m b_j = 1,
+\)
+and let $\mat{K}_\epsilon \in \mathbb{R}_{>0}^{n \times m}$
+be the Gibbs kernel.
+Let $\vect{u}^*$ and $\vect{v}^*$ be strictly positive
+scaling vectors of the optimal transport plan
+$\mat{P}_\epsilon^*$. 
+For any initialization $\vect{v}^{(0)} \in \mathbb{R}_{>0}^m$,
+the Sinkhorn iterates $\vect{u}^{(\ell)}, \vect{v}^{(\ell)}$
+in \eqref{eq:sinkhorn-iterations} converge to $\vect{u}^*$
+and $\vect{v}^*$, respectively, with respect to the Hilbert
+metric. For all $\ell \geq 1$, we have
+\[
+\begin{alignedat}{2}
+    d_\mathcal{H}(\vect{u}^{(\ell)}, \vect{u}^*)
+    &\leq \lambda(\mat{K}_\epsilon)^{2\ell-1}
+    &&\,d_\mathcal{H}(\vect{v}^{(0)}, \vect{v}^*) \\
+    d_\mathcal{H}(\vect{v}^{(\ell)}, \vect{v}^*)
+    &\leq \lambda(\mat{K}_\epsilon)^{2\ell}
+    &&\,d_\mathcal{H}(\vect{v}^{(0)}, \vect{v}^*)
+\end{alignedat}
+\]
+
+Furthermore, the sequence of matrices
+\[
+    \mat{P}_\epsilon^{(\ell)}
+    := \diag(\vect{u}^{(\ell)})
+    \mat{K}_\epsilon
+    \diag(\vect{v}^{(\ell)})
+\]
+converges to the unique optimal transport plan
+$\mat{P}_\epsilon^*$, i.e.,
+\[
+    \lim_{\ell \to \infty}
+    \mat{P}_\epsilon^{(\ell)} = \mat{P}_\epsilon^*.
+\]
+
+\todo{behalten wir die fehlerabschätzung hier?}
+and we have for all $\ell \geq 1$
+\[
+\begin{aligned}
+    &\|\log \mat{P}_\epsilon^{(\ell)}
+        - \log \mat{P}_\epsilon^*\|_{\max} \\
+    &\quad\leq
+        \dhilbert{\vect{u}^{(\ell)}}{\vect{u}^*}
+        + \dhilbert{\vect{v}^{(\ell)}}{\vect{v}^*} \\
+    &\quad\leq
+        \lambda(\mat{K}_\epsilon)^{2\ell-1}
+        (1+\lambda(\mat{K}_\epsilon))
+        \dhilbert{\vect{v}^{(0)}}{\vect{v}^*}.
+\end{aligned}
+\]
 \end{proposition}
+
 \begin{proof}
-    
+\textbf{Convergence of Sinkhorn iterates.}
+Recall from \eqref{eq:sinkhorn-iterations} that the Sinkhorn
+iterates satisfy
+\[
+    \vect{u}^{(\ell+1)}
+    = \elemdiv{\vect{a}}{\mat{K}_\epsilon\vect{v}^{(\ell)}}
+    \quad \text{and} \quad
+    \vect{v}^{(\ell+1)}
+    = \elemdiv{\vect{b}}{\mat{K}_\epsilon^\top\vect{u}^{(\ell+1)}}.
+\]
+Likewise, the scaling vectors $\vect{u}^*$ and $\vect{v}^*$
+of the optimal solution $\mat{P}_\epsilon^*$ satisfy
+\[
+    \vect{u}^*
+    = \elemdiv{\vect{a}}{\mat{K}_\epsilon\vect{v}^*}
+    \quad \text{and} \quad
+    \vect{v}^*
+    = \elemdiv{\vect{b}}{\mat{K}_\epsilon^\top\vect{u}^*}.
+\]
+
+Using the invariance of the Hilbert metric under componentwise
+division and Birkhoff's contraction theorem, we obtain
+\begin{equation}
+\begin{aligned}
+    \dhilbert{\vect{u}^{(\ell+1)}}{\vect{u}^*}
+    &= \dhilbert{
+        \elemdiv{\vect{a}}{\mat{K}_\epsilon\vect{v}^{(\ell)}}
+    }{
+        \elemdiv{\vect{a}}{\mat{K}_\epsilon\vect{v}^*}
+    } \\
+    &= \dhilbert{
+        \mat{K}_\epsilon\vect{v}^{(\ell)}
+    }{
+        \mat{K}_\epsilon\vect{v}^*
+    } \\
+    &\leq \lambda(\mat{K}_\epsilon)
+        \dhilbert{\vect{v}^{(\ell)}}{\vect{v}^*}.
+\end{aligned}
+\label{eq:sinkhorn-contraction-u}
+\end{equation}
+Likewise,
+\begin{equation}
+\begin{aligned}
+    \dhilbert{\vect{v}^{(\ell+1)}}{\vect{v}^*}
+    &= \dhilbert{
+        \elemdiv{\vect{b}}{\mat{K}_\epsilon^\top\vect{u}^{(\ell+1)}}
+    }{
+        \elemdiv{\vect{b}}{\mat{K}_\epsilon^\top\vect{u}^*}
+    } \\
+    &= \dhilbert{
+        \mat{K}_\epsilon^\top\vect{u}^{(\ell+1)}
+    }{
+        \mat{K}_\epsilon^\top\vect{u}^*
+    } \\
+    &\leq \lambda(\mat{K}_\epsilon^\top)
+        \dhilbert{\vect{u}^{(\ell+1)}}{\vect{u}^*}.
+\end{aligned}
+\label{eq:sinkhorn-contraction-v}
+\end{equation}
+
+By definition of $\eta$, we have
+\[
+\begin{aligned}
+    \eta(\mat{K}_\epsilon^\top)
+    &= \max_{i,j,k,l}
+    \frac{
+        (\mat{K}_\epsilon^\top)_{ik}
+        (\mat{K}_\epsilon^\top)_{jl}
+    }{
+        (\mat{K}_\epsilon^\top)_{jk}
+        (\mat{K}_\epsilon^\top)_{il}
+    } \\
+    &= \max_{i,j,k,l}
+    \frac{
+        (K_\epsilon)_{ki}(K_\epsilon)_{lj}
+    }{
+        (K_\epsilon)_{kj}(K_\epsilon)_{li}
+    } \\
+    &= \eta(\mat{K}_\epsilon),
+\end{aligned}
+\]
+where the last equality follows by relabeling the indices.
+It follows that 
+$\lambda(\mat{K}_\epsilon^\top) = \lambda(\mat{K}_\epsilon)$.
+
+Substituting \eqref{eq:sinkhorn-contraction-u} into
+\eqref{eq:sinkhorn-contraction-v} yields
+\[
+    \dhilbert{\vect{v}^{(\ell+1)}}{\vect{v}^*}
+    \leq \lambda(\mat{K}_\epsilon)^2
+    \dhilbert{\vect{v}^{(\ell)}}{\vect{v}^*}.
+\]
+Applying this inequality recursively yields
+\[
+    \dhilbert{\vect{v}^{(\ell)}}{\vect{v}^*}
+    \leq \lambda(\mat{K}_\epsilon)^{2\ell}
+    \dhilbert{\vect{v}^{(0)}}{\vect{v}^*}.
+\]
+Using \eqref{eq:sinkhorn-contraction-u} again, we obtain
+\[
+\begin{aligned}
+    \dhilbert{\vect{u}^{(\ell)}}{\vect{u}^*}
+    &\leq \lambda(\mat{K}_\epsilon)
+        \dhilbert{\vect{v}^{(\ell-1)}}{\vect{v}^*} \\
+    &\leq \lambda(\mat{K}_\epsilon)^{2\ell-1}
+        \dhilbert{\vect{v}^{(0)}}{\vect{v}^*}.
+\end{aligned}
+\]
+Since $0 \leq \lambda(\mat{K}_\epsilon) < 1$, it follows that
+\[
+\begin{aligned}
+    \lim_{\ell\to\infty}
+        \dhilbert{\vect{u}^{(\ell)}}{\vect{u}^*} &= 0, \\
+    \lim_{\ell\to\infty}
+        \dhilbert{\vect{v}^{(\ell)}}{\vect{v}^*} &= 0.
+\end{aligned}
+\]
+
+\textbf{Convergence to the optimal transport plan.}
+From the factorization \(
+P_\epsilon^{(\ell)}
+=\operatorname{diag}(u^{(\ell)})
+K_\epsilon
+\operatorname{diag}(v^{(\ell)})
+\) we can write the $(i,j)$-th entry at as $
+(P_\epsilon^{(\ell)})_{ij}
+= u_i^{(\ell)} (K_\epsilon)_{ij} v_j^{(\ell)}
+$, and likewise for $P_\epsilon^*$.
+
+Dividing $(P_\epsilon^{(\ell)})_{ij}$ by $(P_\epsilon^*)_{ij}$ and taking the logarithm, we get
+\[
+\log \frac{(P_\epsilon^{(\ell)})_{ij}}{(P_\epsilon^*)_{ij}} 
+    = \log\frac{u_i^{(\ell)} (K_\epsilon)_{ij} v_j^{(\ell)}}{u_i^{*} (K_\epsilon)_{ij} v_j^{*}}
+    = \log\frac{u_i^{(\ell)} v_j^{(\ell)}}{u_i^{*} v_j^{*}}
+    = \log\frac{u_i^{(\ell)}}{u_i^{*}} + \log\frac{v_j^{(\ell)}}{ v_j^{*}}
+\]
+
+From the second Sinkhorn iteration in \eqref{eq:sinkhorn-iterations},
+we know that for all $\ell \geq 1$,
+\[
+    \sum_{i=1}^n (P_\epsilon^{(\ell)})_{ij}
+    = v_j^{(\ell)}
+      (\mat{K}_\epsilon^\top \vect{u}^{(\ell)})_j
+    = b_j.
+\]
+Thus, $\mat{P}_\epsilon^{(\ell)}$ and $\mat{P}_\epsilon^*$
+have equal total mass:
+\[
+    \sum_{i,j} (P_\epsilon^{(\ell)})_{ij}
+    = \sum_j b_j
+    = \sum_{i,j} (P_\epsilon^*)_{ij}
+    = 1.
+\]
+Consequently, the entries of $\mat{P}_\epsilon^{(\ell)}$
+cannot all be strictly greater or all be strictly smaller
+than the corresponding entries of $\mat{P}_\epsilon^*$.
+Hence,
+\[
+    \min_{i,j}
+    \frac{(P_\epsilon^{(\ell)})_{ij}}{(P_\epsilon^*)_{ij}}
+    \leq 1 \leq
+    \max_{i,j}
+    \frac{(P_\epsilon^{(\ell)})_{ij}}{(P_\epsilon^*)_{ij}}.
+\]
+By monotonicity of the logarithm, it follows that
+\[
+    \min_{i,j}
+    \log\frac{(P_\epsilon^{(\ell)})_{ij}}{(P_\epsilon^*)_{ij}}
+    \leq 0 \leq
+    \max_{i,j}
+    \log\frac{(P_\epsilon^{(\ell)})_{ij}}{(P_\epsilon^*)_{ij}}.
+\]
+
+Therefore, using the definition of the Hilbert metric,
+we obtain
+\[
+\begin{aligned}
+    &\|\log \mat{P}_\epsilon^{(\ell)}
+        - \log \mat{P}_\epsilon^*\|_\infty \\
+    &= \max_{i,j}
+        \left|\log\frac{(P_\epsilon^{(\ell)})_{ij}}
+                         {(P_\epsilon^*)_{ij}}\right| \\
+    &\leq \max_{i,j}
+        \log\frac{(P_\epsilon^{(\ell)})_{ij}}{(P_\epsilon^*)_{ij}}
+        - \min_{i,j}
+        \log\frac{(P_\epsilon^{(\ell)})_{ij}}{(P_\epsilon^*)_{ij}} \\
+    &= \max_{i,j}\left(
+        \log\frac{u_i^{(\ell)}}{u_i^*}
+        + \log\frac{v_j^{(\ell)}}{v_j^*}
+    \right)
+    - \min_{i,j}\left(
+        \log\frac{u_i^{(\ell)}}{u_i^*}
+        + \log\frac{v_j^{(\ell)}}{v_j^*}
+    \right) \\
+    &= \underbrace{
+        \max_i\log\frac{u_i^{(\ell)}}{u_i^*}
+        - \min_i\log\frac{u_i^{(\ell)}}{u_i^*}
+    }_{\dhilbert{\vect{u}^{(\ell)}}{\vect{u}^*}}
+    + \underbrace{
+        \max_j\log\frac{v_j^{(\ell)}}{v_j^*}
+        - \min_j\log\frac{v_j^{(\ell)}}{v_j^*}
+    }_{\dhilbert{\vect{v}^{(\ell)}}{\vect{v}^*}} \\
+    &= \dhilbert{\vect{u}^{(\ell)}}{\vect{u}^*}
+        + \dhilbert{\vect{v}^{(\ell)}}{\vect{v}^*} \\
+    &\leq \lambda(\mat{K}_\epsilon)^{2\ell-1}
+        (1+\lambda(\mat{K}_\epsilon))
+        \dhilbert{\vect{v}^{(0)}}{\vect{v}^*}.
+\end{aligned}
+\]
+Since $0 \leq \lambda(\mat{K}_\epsilon) < 1$, the right-hand
+side converges to zero as $\ell \to \infty$.
+By continuity of the exponential function, we conclude that
+\[
+    \lim_{\ell\to\infty}
+    \mat{P}_\epsilon^{(\ell)} = \mat{P}_\epsilon^*.
+\]
+
 \end{proof}
+
+\begin{remark}{Termination of the Sinkhorn algorithm}{sinkhorn-termination}
+    Since $\mat{P}_\epsilon^{(\ell)} \to \mat{P}_\epsilon^*$
+    and $\mat{P}_\epsilon^* \vect{1}_m = \vect{a}$, we have
+    \[
+        \lim_{\ell\to\infty}
+        \|\mat{P}_\epsilon^{(\ell)}\vect{1}_m
+            - \vect{a}\|_1 = 0.
+    \]
+    Hence, Algorithm~\ref{alg:sinkhorn} terminates after finitely
+    many iterations.
+\end{remark}
+
+The guaranteed convergence rate deteriorates as the
+regularization parameter $\epsilon$ approaches zero
+\citep[Remarks~4.14 and~4.15]{peyre2020}.
+\todo{Abbildung dazu?}
+
 
 % • Stopping criterion based on marginal residuals [Peyré and Cuturi, 2020, Remark 4.14]
 
 
 % • Computational complexity [Peyré and Cuturi, 2020, Remark 4.6]
-\subsubsection{Complexity}
+\subsubsection{Computational Complexity}
+\paragraph{Complexity per iteration.}
+Analyzing the Sinkhorn algorithm \ref{alg:sinkhorn} line by line, we see that lines 4 and 5 contain the vector-matrix multiplications $K_\epsilon \vect{v}$ and $K_\epsilon^\top \vect{u}$, respecticely, each requiring $\mathcal{O}(mn)$ operations in the naive implementation. The componentwise divisions add $\mathcal{O}(n)$ and $\mathcal{O}(m)$ operations, respectively. Evaluating the stopping criterion in line 6 requires another
+matrix-vector multiplication and several vector operations,
+resulting in $\mathcal{O}(nm)$ operations. Thus, the computational complexity per iteration is
+$\mathcal{O}(nm)$, and the overall complexity for $L$
+iterations is $\mathcal{O}(Lnm).$
+
+
+\paragraph{Approximation of unregularized optimal transport.}
+For the approximation of the \textit{unregularized} OT problem
+-- i.e., without entropic regularization --
+\citet{altschuleretal2017} showed that, for $n=m$,
+a feasible transport plan $\widehat{\mat{P}} \in U(\vect{a},\vect{b})$
+satisfying
+\[
+    \frobenius{\mat{C}}{\widehat{\mat{P}}}
+    - \frobenius{\mat{C}}{\mat{P}^*}
+    \leq \delta
+\]
+can be computed with a complexity of
+$\mathcal{O}(n^2\log(n)\delta^{-3})$
+for a fixed bound on the cost matrix entries.
 
 % • Numerical stability [Peyré and Cuturi, 2020, Remark 4.7]
-\subsubsection{Stability}
+\subsubsection{Numerical Stability}
 
-\subsubsection{Speed-up}
+
