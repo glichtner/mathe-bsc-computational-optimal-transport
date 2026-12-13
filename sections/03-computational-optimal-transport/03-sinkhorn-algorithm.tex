@@ -453,7 +453,7 @@ By continuity of the exponential function, we conclude that
 
 The guaranteed convergence rate deteriorates as the
 regularization parameter $\epsilon$ approaches zero
-\citep[Remarks~4.14 and~4.15]{peyre2020}.
+\citep[Remarks~4.14 and~4.15]{peyreComputationalOptimalTransport2020}.
 \todo{Abbildung dazu?}
 
 
@@ -489,3 +489,135 @@ for a fixed bound on the cost matrix entries.
 \subsubsection{Numerical Stability}
 
 
+\paragraph{Numerical underflow.}
+Recall the definition of the Gibbs-Kernel (\ref{def:gibbs-kernel}): \[
+(K_\epsilon)_{ij}=\exp\left(-\frac{C_{ij}}{\epsilon}\right)
+\]
+As $\epsilon$ gets smaller, the entries $(K_\epsilon)_{ij}$ get closer to zero, until eventually the numerical precision might not be sufficient and entries are represented as exactly zero (\textit{numerical underflow}). This, in turn, leads to divisions by zero in the Sinkhorn iterates  \eqref{eq:sinkhorn-iterations}. That is furthermore important as in the proof of convergence of the Sinkhorn algorithm we required $K_\epsilon$ to be strictly positive.exi
+
+\todo{we need "Definition" in references to definition because they look like equations otherwise and we also should consider not referencing at all}
+
+\todo{make vector, matrices consistent, make element div/mult consistent, make matrix indices consistent (ij vs i,j)}
+
+\paragraph{Log-domain Sinkhorn.} To prevent this numerical underflow, the Sinkhorn iterations
+can be reformulated in the log domain by defining the vectors
+$\vect{f} \in \mathbb{R}^n$ and $\vect{g} \in \mathbb{R}^m$ as
+\[
+    \vect{f} := \epsilon \log(\vect{u}),
+    \qquad
+    \vect{g} := \epsilon \log(\vect{v}).
+\]
+Then, considering the $i$-th component of the Sinkhorn iterates for $u^{(\ell+1)}$:
+\[
+\begin{alignedat}{2}
+    f_i^{(\ell+1)}
+    &= \epsilon \log u_i^{(\ell+1)}
+    &&\quad \text{(definition of $\vect{f}$)} \\[4pt]
+    &= \epsilon \log
+        \frac{a_i}{(\mat{K}_\epsilon\vect{v}^{(\ell)})_i}
+    &&\quad \text{(Sinkhorn update)} \\[4pt]
+    &= \epsilon \log a_i
+        - \epsilon \log (\mat{K}_\epsilon\vect{v}^{(\ell)})_i
+    && \\[4pt]
+    &= \epsilon \log a_i
+        - \epsilon \log \sum_{j=1}^m
+            (K_\epsilon)_{ij}v_j^{(\ell)}
+    && \\[4pt]
+    &= \epsilon \log a_i
+        - \epsilon \log \sum_{j=1}^m
+            \exp\left(-\frac{C_{ij}}{\epsilon}\right)
+            v_j^{(\ell)}
+    &&\quad \text{(substitute Gibbs kernel definition)} \\[4pt]
+    &= \epsilon \log a_i
+        - \epsilon \log \sum_{j=1}^m
+            \exp\left(-\frac{C_{ij}}{\epsilon}\right)
+            \exp\left(\frac{g_j^{(\ell)}}{\epsilon}\right)
+    &&\quad \text{(substitute $v_j^{(\ell)}$ from definition of $\vect{g}$)} \\[4pt]
+    &= \epsilon \log a_i
+        - \epsilon \log \sum_{j=1}^m
+            \exp\left(\frac{g_j^{(\ell)}-C_{ij}}{\epsilon}\right).
+    &&
+\end{alignedat}
+\]
+Analogously, for the second Sinkhorn update, we obtain
+\[
+    g_j^{(\ell+1)}
+    = \epsilon\log b_j
+    - \epsilon\log\sum_{i=1}^n
+    \exp\left(\frac{f_i^{(\ell+1)}-C_{ij}}{\epsilon}\right).
+\]
+
+However, although the Sinkhorn iterates are now formulated
+in the log domain, they still involve the calculation of exponential functions. Still, if $\epsilon$ is chosen small enough, this may cause underflow or overflow. To address this problem, we use the
+\textit{log-sum-exp trick} \citep[Remark~4.23]{peyreComputationalOptimalTransport2020}.
+By defining $M_i:= \max_{j} \frac {g_j - C_{ij}}{\epsilon}$, we can write 
+\[
+\begin{alignedat}{2}
+    f_i^{(\ell+1)}
+    &= \epsilon \log a_i
+        - \epsilon \log \sum_{j=1}^m
+            \exp\left(\frac{g_j^{(\ell)}-C_{ij}}{\epsilon}\right)
+    && \\
+        &= \epsilon \log a_i
+        - \epsilon \log \sum_{j=1}^m
+            \exp\left(\frac{g_j^{(\ell)}-C_{ij} + M_i - M_i}{\epsilon}\right) \\
+    &= \epsilon \log a_i
+        - \epsilon M_i
+        - \epsilon \log \sum_{j=1}^m
+            \exp\left(\frac{g_j^{(\ell)}-C_{ij} + M_i}{\epsilon}\right)
+\end{alignedat}
+\]
+
+
+However, although the Sinkhorn iterates are now formulated
+in the log domain, they still involve the evaluation of
+exponential functions. For sufficiently small $\epsilon$,
+this may still cause numerical underflow or overflow.
+To address this problem, we use the
+\textit{log-sum-exp trick}
+\citep[Remark~4.23]{peyreComputationalOptimalTransport2020}.
+By defining
+\[
+    M_i^{(\ell)} := \max_{j}
+        \frac{g_j^{(\ell)}-C_{ij}}{\epsilon},
+\]
+we can write
+\[
+\begin{aligned}
+    f_i^{(\ell+1)}
+    &= \epsilon \log a_i
+        - \epsilon \log \sum_{j=1}^m
+            \exp\left(
+                \frac{g_j^{(\ell)}-C_{ij}}{\epsilon}
+            \right) \\[4pt]
+    &= \epsilon \log a_i
+        - \epsilon \log \sum_{j=1}^m
+            \exp\left(
+                \frac{g_j^{(\ell)}-C_{ij}}{\epsilon}
+                - M_i^{(\ell)} + M_i^{(\ell)}
+            \right) \\[4pt]
+    &= \epsilon \log a_i
+        - \epsilon M_i^{(\ell)}
+        - \epsilon \log \sum_{j=1}^m
+            \exp\left(
+                \frac{g_j^{(\ell)}-C_{ij}}{\epsilon}
+                - M_i^{(\ell)}
+            \right).
+\end{aligned}
+\]
+
+By definition of $M_i^{(\ell)}$, all arguments of the
+exponential functions in the resulting sum are nonpositive
+and at least one is equal to zero. Consequently, all
+exponential terms are at most one and at least one is
+equal to one.
+This prevents underflow of the entire sum and overflow
+of the individual exponential terms.
+The transport plan can then be computed directly from
+$\vect{f}$ and $\vect{g}$ as
+\[
+    (P_\epsilon)_{ij}
+    = \exp\left(
+        \frac{f_i+g_j-C_{ij}}{\epsilon}
+    \right).
+\]
