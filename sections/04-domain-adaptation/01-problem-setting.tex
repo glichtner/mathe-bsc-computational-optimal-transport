@@ -2,3 +2,12 @@
 \subsection{Problem Setting}
 \label{subsec:problem-setting}
 
+\begin{itemize}
+    \item Source and target domains, available labels (labeled source data and no or few labeled target samples), and prediction task (training using source labels, prediction on unseen target samples).
+    \item Types of \textbf{distribution shift}
+    \begin{itemize}
+        \item \textbf{Class imbalance (label shift)}: Label distributions are different in source and target domain $P_s(Y)\neq P_t(Y)$,, but class-conditional feature distributions are identical $P_s(X\mid Y)=P_t(X\mid Y)$
+        \item \textbf{Covariate shift}: Conditional distributions of the lables with respect to the data are equal in source and target domain, but data distributions are supposed to be different
+    \end{itemize}
+    \item \textbf{OT modeling assumption:} Existence of a label-preserving transformation transporting the source feature distribution to the target feature distribution
+\end{itemize}

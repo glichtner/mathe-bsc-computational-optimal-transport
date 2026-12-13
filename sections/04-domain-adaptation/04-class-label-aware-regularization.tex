@@ -1,0 +1,29 @@
+% Planned length: 3 pages
+\subsection{Class label-aware regularization}
+\label{subsec:class-label-aware-regularization}
+
+\noindent\textit{References:} \cite[Sections~4.1-4.2 and 5]{courtyOptimalTransportDomain2017}.
+
+\begin{itemize}
+    \item \textbf{Aim:} Incorporating source label information
+    into optimal transport to preserve class structure
+    during domain adaptation
+    \item \textbf{Formulation:}
+    Transport cost + entropic regularization + class-based regularization
+    \begin{itemize}
+        \item \textbf{Group-sparsity regularization:}
+        Penalizing couplings that associate target samples
+        with source samples from different classes
+        \cite[Section~4.1.1]{courtyOptimalTransportDomain2017}
+    
+        \item \textbf{Laplacian regularization:}
+        Preserving neighborhood and class structure
+        during transport
+        \cite[Section~4.1.2]{courtyOptimalTransportDomain2017}
+    \end{itemize}
+    \item \textbf{Existence and uniqueness} of the regularized solution for $\varepsilon>0$
+    \cite[Section~5]{courtyOptimalTransportDomain2017}
+    + \textbf{proof}
+    \item \textbf{Semi-supervised domain adaptation} using additional target labels 
+
+\end{itemize}

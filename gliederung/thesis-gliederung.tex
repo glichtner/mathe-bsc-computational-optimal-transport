@@ -403,6 +403,9 @@
     % using barycentric projection, train a classifier on
     % the transformed source samples with their original labels,
     % and apply it to unseen target samples
+        \item \textbf{OT modeling assumption:} Existence of a
+    label-preserving transformation transporting the source
+    feature distribution to the target feature distribution
 \end{itemize}
 
 %-----------------------------------------------------------------------------------------------------%
@@ -424,31 +427,163 @@
         \item \textbf{Laplacian regularization:}
         Preserving neighborhood and class structure
         during transport
+                \begin{itemize}
+            \item Graph Laplacian and positive semidefiniteness
+            + \textbf{proof}
+            \item Derivation of the matrix formulation
+            and gradient of the regularization term
+            \item Convexity of the regularization term
+            + \textbf{proof}
+        \end{itemize}
         \cite[Section~4.1.2]{courtyOptimalTransportDomain2017}
     \end{itemize}
+
+    \item \textbf{Strong convexity} of the negative entropy
+    with respect to the Frobenius norm + \textbf{proof}
+    
     \item \textbf{Existence and uniqueness} of the regularized solution for $\varepsilon>0$
     \cite[Section~5]{courtyOptimalTransportDomain2017}
     + \textbf{proof}
+    
     \item \textbf{Semi-supervised domain adaptation} using additional target labels 
 
+
+
+\end{itemize}
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Recovery of Affine Transformations}
+\noindent\textit{References:}
+\cite[Section~3.4, Theorem~3.1 and Supplement~I]{courtyOptimalTransportDomain2017}.
+% Li and Nochetto (2021), Sections 3 and 5
+% Peyre, Optimal Transport for Machine Learners, Proposition 10.13
+
+\begin{itemize}
+    \item \textbf{Aim:} Investigating under which conditions
+    and how accurately optimal transport recovers the
+    transformation underlying a distribution shift
+
+    \item Affine transformations $T(x)=Ax+r$ with symmetric
+    positive definite $A$ and definition of the mean squared
+    reconstruction error
+
+    \item \textbf{Theorem: Quantitative reconstruction error bound}
+    for the barycentric projection of regularized and approximately
+    optimal transport plans + \textbf{proof}
+    \begin{itemize}
+        \item Contribution of the Wasserstein distance
+        $W_2(T_{\#}\mu,\nu)$ between the transformed source
+        and target distributions
+        \item Contribution of entropic and class-based regularization
+        \item Contribution of the numerical optimization error
+    \end{itemize}
+
+    \item \textbf{Corollary: Exact recovery} of affine transformations
+    for exactly transformed samples and unregularized optimal
+    transport + \textbf{proof}
+
+    \item \textbf{Corollary: Consistency of the barycentric mapping}
+    for increasing sample sizes and vanishing regularization
+    and optimization errors + \textbf{proof}
+
+    \item \textbf{Limitations:} Transformations outside the
+    assumptions of the theorem (e.g., rotations)
 \end{itemize}
 
 
 %-----------------------------------------------------------------------------------------------------%
-\subsection{Generalized Conditional Gradient Algorithm\pages{4}}
-\noindent\textit{References:} \cite[Section~5]{courtyOptimalTransportDomain2017}.
+\subsection{Generalized Conditional Gradient Algorithm}
+\noindent\textit{References:}
+\cite[Section~5, Algorithm~1]{courtyOptimalTransportDomain2017}.
 
 \begin{itemize}
-    \item \textbf{Decomposition} of the regularized OT objective into a differentiable term and an entropic term
-    \item \textbf{Derivation} of the entropy-regularized subproblem by partial linearization
-    \item Solution of the subproblem using Sinkhorn's algorithm with a modified cost matrix
-    \item \textbf{Feasibility} of the iterative approach: Preservation of nonnegativity and marginal constraints + \textbf{Proof}
-    \item \textbf{Descent and optimality} with line search
-    \item \textbf{Convergence} for convex Laplacian regularization
-    \item \textbf{Numerical implementation}: Inner and outer stopping criteria
+    \item \textbf{Aim:} Numerical solution of the class-regularized
+    optimal transport problem
+
+    \item Basic idea of the conditional gradient algorithm
+    (Frank--Wolfe algorithm) and its generalization to
+    composite objective functions
+
+    \item Decomposition of the objective function and
+    partial linearization for Laplacian regularization
+
+    \item Derivation of the inner optimization problem as
+    entropically regularized optimal transport with modified
+    cost matrix + application of the Sinkhorn algorithm
+
+    \item Update rule, choice of step size (fixed step size
+    or exact line search) and preservation of feasibility
+
+    \item Pseudocode of the generalized conditional
+    gradient algorithm
+\end{itemize}
+
+% \begin{itemize}
+%     \item \textbf{Decomposition} of the regularized OT objective into a differentiable term and an entropic term
+%     \item \textbf{Derivation} of the entropy-regularized subproblem by partial linearization
+%     \item Solution of the subproblem using Sinkhorn's algorithm with a modified cost matrix
+%     \item \textbf{Feasibility} of the iterative approach: Preservation of nonnegativity and marginal constraints + \textbf{Proof}
+%     \item \textbf{Descent and optimality} with line search
+%     \item \textbf{Convergence} for convex Laplacian regularization
+%     \item \textbf{Numerical implementation}: Inner and outer stopping criteria
+% \end{itemize}
+
+
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Convergence Analysis of the Generalized Conditional
+Gradient Algorithm}
+\noindent\textit{References:}
+\cite[Supplement~III]{courtyOptimalTransportDomain2017}.
+% Ghadimi, Conditional gradient type methods for composite
+% nonlinear and stochastic optimization
+
+\begin{itemize}
+    \item \textbf{Lipschitz continuity of the gradient} of the
+    smooth objective component for Laplacian regularization
+    + \textbf{proof} and derivation of the Lipschitz constant $L$
+
+    \item \textbf{Generalized conditional gradient gap} as an
+    upper bound on the optimization error and computable
+    stopping criterion + \textbf{proof}
+
+    \item Derivation of a descent inequality using smoothness
+    and strong convexity
+
+    \item \textbf{Theorem: Linear convergence} of the generalized
+    conditional gradient algorithm for $\varepsilon>0$ and
+    exact solutions of the inner optimization problems
+    + \textbf{proof}
+    \[
+        F(P_k)-F(P^\star)
+        \leq
+        \left(\frac{L}{L+\varepsilon}\right)^k
+        \bigl(F(P_0)-F(P^\star)\bigr)
+    \]
+
+    \item \textbf{Corollary: Convergence of the transport plans}
+    $P_k\to P^\star$ + \textbf{proof}
+
+    \item \textbf{Inexact inner optimization:}
+    Extension of the convergence estimate to approximate
+    feasible solutions of the Sinkhorn subproblems
+    + \textbf{proof}
 \end{itemize}
 
 
+%-----------------------------------------------------------------------------------------------------%
+\subsection{Implications for the Numerical Experiments}
+
+\begin{itemize}
+    \item Combining the reconstruction error bound and
+    convergence estimate to obtain a bound on the reconstruction
+    error after $k$ iterations
+
+    \item Trade-off between entropic regularization,
+    convergence speed and reconstruction accuracy
+
+    \item Implications for simulation design and separate
+    evaluation of optimization error, reconstruction error
+    and classification performance
+\end{itemize}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \newpage
