@@ -38,9 +38,29 @@ Given a cost matrix $C$, the entropic regularization function $\Omega_s$, a labe
     \]
 \end{definition}
 
-\cite{courtyOptimalTransportDomain2017} labels this an $\ell_1-\ell_2$ regularizer, because we first regularize with respect to the $\ell_2$-norm within each of the class $k\in\mathcal{C}$ and then with respect to the $\ell_1$-norm across the classes (in the outer sum), effectively setting individual groups to 0. Hence, this specific regularization is also called a Group-Lasso (least absolute shrinkage and selection operator) regularizer.
+The group lasso regularizer combines an $\ell_2$ norm within the classes $k\in\mathcal{C}$ with an $\ell_1$ norm across classes (in the outer sum). Therefore, \cite{courtyOptimalTransportDomain2017} calls this an $\ell_1-\ell_2$ regularizer. While the classical LASSO (least absolute shrinkage and selection operator) promotes sparsity of individual coefficients, this regularizer here promotes sparsity of entire groups of coefficients. In the context of domain adaption, the aim is for target samples to receive mass from as few different classes in the source domain as possible.
 
+\begin{lemma}{Convexity of the Group Lasso Regularizer}{lem:group-lasso-convexity}
+    The group lasso regularizer $\Omega_c$ is convex on $U(a,b)$.
+\end{lemma}
 
+\begin{proof}
+    Let $\gamma, \gamma' \in U(a,b)$ and $\theta \in [0,1]$.
+    By the triangle inequality and the positive homogeneity
+    of the Euclidean norm, we obtain
+    \begin{align*}
+        &\Omega_c(\theta\gamma + (1-\theta)\gamma') \\
+        &= \sum_{j=1}^{n_t}\sum_{k\in\mathcal{C}}
+        \|\theta\gamma(\mathcal{I}_k,j)
+        + (1-\theta)\gamma'(\mathcal{I}_k,j)\|_2 \\
+        &\leq \sum_{j=1}^{n_t}\sum_{k\in\mathcal{C}}
+        \left(\theta\|\gamma(\mathcal{I}_k,j)\|_2
+        + (1-\theta)\|\gamma'(\mathcal{I}_k,j)\|_2\right) \\
+        &= \theta\Omega_c(\gamma)
+        + (1-\theta)\Omega_c(\gamma'). \qedhere
+    \end{align*}
+\end{proof}
+\todo{check}
 
 \paragraph{Laplacian regularizer.}
 
