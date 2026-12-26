@@ -1,18 +1,138 @@
-% Planned length: 2 pages
 \subsection{Barycentric Mapping}
 \label{subsec:barycentric-mapping}
 
-\noindent\textit{References:} \cite[Sections~3.3--3.4]{courtyOptimalTransportDomain2017}; \cite[Remark~4.11]{peyreComputationalOptimalTransport2020}
+As discussed in the transition from the Monge- to the Kantorovich problem, the optimal transport plan may the probability mass of a single source sample to multiple target samples. However, when training a ML classifier, we need to transform one source domain point $x_i^s$ to one point $\widehat x_i^s$ in the target domain. This can be approached through \textbf{barycentric projection}. The idea is to represent the target samples to which a source sample distributes its mass as a single point in the target domain that minimizes the weighted sum of transport costs to these target samples.
 
-\begin{itemize}
-    \item \textbf{Barycentric projection} for squared Euclidean costs + \textbf{Proof} of the weighted-mean formula
-    \item Matrix formulation of the barycentric mapping
-    \item \textbf{Limitation:} Barycentric projection
+\todo{gamma, vs gamma0 vs gamma-ij}
+
+Following \cite{courtyOptimalTransportDomain2017}, for a given optimal transport plan $\gamma$, we can define the barycentric mapping of a source domain point $x_i^s$ by
+\begin{equation}
+    \widehat{x}_i^s = T_\gamma(x_i^s)
+    := \argmin_{x \in \mathbb{R}^d} \sum_{j=1}^{n_t} \gamma_{ij} c(x,x_j^t)
+    \label{eq:barycentric mapping}
+\end{equation}
+where $c$ is the cost function. 
+
+In the following, we consider the squared Euclidean cost
+$c(x,y) = \|x-y\|_2^2$. This choice yields a strictly convex
+minimization problem for each source sample of positive mass
+and admits a closed-form solution given by the weighted arithmetic
+mean of the target samples.
+
+
+\begin{theorem}{Barycentric mapping for squared Euclidean cost function}{barycentric-mapping}
+    Let $\gamma \in U(a,b)$ be a transport plan with $a_i > 0 \forall i \in \{1,\ldots,n_s\}$. For $c(x,y) = \|x-y\|_2^2$ the barycentric projection $T_\gamma$ is unique and given by
+    \[
+    \boxed{
+    T_\gamma(x_i^s)
+    =
+    \frac{1}{a_i}
+    \sum_{j=1}^{n_t}\gamma_{ij}x_j^t.
+    }
+    \]
+\end{theorem}
+\begin{proof}
+Substituting the squared Euclidean cost into \eqref{eq:barycentric mapping} and expanding the squared norm yields the objective function
+\begin{align*}
+    f_i(x) :&= \sum_{j=1}^{n_t} \gamma_{ij} \|x-x_j^t\|_2^2  \\
+    &= \sum_{j=1}^{n_t} \gamma_{ij} \left (  \|x\|_2^2 - 2 \left\langle x, x_j^t \right\rangle + \|x_j^t\|_2^2 \right )\\
+    &= \underbrace{\sum_{j=1}^{n_t} \gamma_{ij}}_{=\,a_i} \|x\|_2^2 - 2 \left\langle x,  \sum_{j=1}^{n_t} \gamma_{ij} x_j^t \right\rangle + \sum_{j=1}^{n_t} \gamma_{ij} \|x_j^t\|_2^2 
+\end{align*}
+Differentiating $f_i$ with respect to $x$ yields
+\begin{align*}
+    &\nabla f_i(x) = 2 a_i x - 2 \sum_{j=1}^{n_t} \gamma_{ij} x_j^t \\
+    \Rightarrow &\nabla f_i(x) = 0 \quad\Longleftrightarrow\quad  x = \frac{1}{a_i}  \sum_{j=1}^{n_t} \gamma_{ij}x_j^t
+\end{align*}
+Differentiating once more yields the Hessian\[
+\nabla^2 f_i(x)
+=
+\begin{pmatrix}
+2a_i&0&\cdots&0\\
+0&2a_i&\cdots&0\\
+\vdots&\vdots&\ddots&\vdots\\
+0&0&\cdots&2a_i
+\end{pmatrix}
+=2a_iI_d.
+\]
+Since $a_i > 0$ by assumption, we have
+\[
+    v^\top \nabla^2 f_i(x) v
+    = v^\top (2a_iI_d)v
+    = 2a_i\|v\|_2^2 > 0
+\]
+for all $v \in \mathbb{R}^d \setminus \{0\}$.
+Thus, the Hessian is positive definite for all $x \in \mathbb{R}^d$,
+implying that $f_i$ is strictly convex. Consequently, the stationary
+point obtained above is the unique global minimizer.
+
+\end{proof}
+
+
+
+
+Since $\gamma_{ij} \geq 0$ and
+\[
+    \sum_{j=1}^{n_t}\frac{\gamma_{ij}}{a_i} = 1,
+\]
+the barycentric projection of each source sample is a convex
+combination of the target samples. In particular,
+\[
+    T_\gamma(x_i^s)
+    \in \operatorname{conv}\{x_1^t,\ldots,x_{n_t}^t\}.
+\]
+
+\paragraph{Matrix formulation.}
+
+The barycentric mapping can be expressed in matrix form
+\cite[Section~3.3]{courtyOptimalTransportDomain2017}.
+Let
+\[
+    X_s =
+    \begin{pmatrix}
+        (x_1^s)^\top \\
+        \vdots \\
+        (x_{n_s}^s)^\top
+    \end{pmatrix}
+    \in \mathbb{R}^{n_s \times d},
+    \qquad
+    X_t =
+    \begin{pmatrix}
+        (x_1^t)^\top \\
+        \vdots \\
+        (x_{n_t}^t)^\top
+    \end{pmatrix}
+    \in \mathbb{R}^{n_t \times d}
+\]
+denote the source and target data matrices, respectively,
+with each row representing a single sample.
+
+Since the $i$-th row of $\gamma X_t$ is given by
+\[
+    (\gamma X_t)_{i,:}
+    = \sum_{j=1}^{n_t}\gamma_{ij}(x_j^t)^\top,
+\]
+the barycentric projection of all source samples can be
+computed simultaneously as
+\begin{equation}
+    \label{eq:barycentric-matrix}
+    \boxed{
+        \widehat{X}_s
+        = \diag(a)^{-1}\gamma X_t.
+    }
+\end{equation}
+
+In particular, for uniform source weights $a_i = 1/n_s$,
+Equation~\eqref{eq:barycentric-matrix} simplifies to
+\begin{equation}
+    \label{eq:barycentric-matrix-uniform}
+    \boxed{
+        \widehat{X}_s = n_s \gamma X_t.
+    }
+\end{equation}
+
+
+\todo{\textit{References:} \cite[Sections~3.3--3.4]{courtyOptimalTransportDomain2017}; \cite[Remark~4.11]{peyreComputationalOptimalTransport2020}}
+
+\todo{\textbf{Limitation:} Barycentric projection
     does not generally push the source distribution
-    onto the target distribution + Counterexample
-    % \item \textbf{OT-based domain adaptation pipeline:}
-    % Compute the transport plan, transform source samples
-    % using barycentric projection, train a classifier on
-    % the transformed source samples with their original labels,
-    % and apply it to unseen target samples
-\end{itemize}
+    onto the target distribution + Counterexample}

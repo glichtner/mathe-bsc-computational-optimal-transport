@@ -1,0 +1,78 @@
+\subsection{Domain Adaptation under Label Shift}
+
+Redko, Reweighting und Rekonstruktion der Klassenanteile
+
+%-----------------------------------------------------------------------------------------------------%
+
+
+\noindent\textit{References:}
+\cite[Sections~3--4, Proposition~3 and Equations~(5)--(6)]{pmlr-v89-redko19a}.
+
+\begin{itemize}
+    \item \textbf{Limitations of class-aware regularization.}
+    Explain why differences in class proportions necessarily
+    induce transport between samples of different classes
+    when the marginal weights are fixed.
+
+    \item \textbf{Lemma and proof.}
+    For binary classification with empirical class proportions
+    $\hat{\pi}_s$ and $\hat{\pi}_t$, show that any transport
+    plan $P \in U(a,b)$ satisfies
+    \[
+        \sum_{\substack{i,j\\y_i^s \neq y_j^t}} P_{ij}
+        \geq |\hat{\pi}_s - \hat{\pi}_t|.
+    \]
+    Prove the inequality directly from the marginal constraints.
+
+    \item \textbf{Label shift assumption.}
+    Introduce the class-conditional distributions
+    $\mu_0,\mu_1$ shared by both domains and represent
+    the feature distributions as mixtures
+    \[
+        \mu_s = (1-\pi_s)\mu_0 + \pi_s\mu_1,
+        \qquad
+        \mu_t = (1-\pi_t)\mu_0 + \pi_t\mu_1.
+    \]
+
+    \item \textbf{Class proportion estimation.}
+    Introduce the reweighted source distribution
+    \[
+        \mu_s^\pi = (1-\pi)\mu_0 + \pi\mu_1
+    \]
+    and formulate the optimization problem
+    \[
+        \min_{\pi\in[0,1]}
+        W_2^2(\mu_s^\pi,\mu_t).
+    \]
+
+    \item \textbf{Proposition and proof (Redko et al.,
+    Proposition~3, binary case).}
+    Assuming $\mu_0,\mu_1 \in \mathcal{P}_2(\mathbb{R}^d)$
+    and $\mu_0 \neq \mu_1$, prove that $\pi_t$ is the
+    unique minimizer using the metric properties of $W_2$.
+
+    \item \textbf{Discrete formulation.}
+    Derive the class-dependent source weights
+    \[
+        a_i(\pi) =
+        \begin{cases}
+            (1-\pi)/n_0, & y_i^s=0,\\
+            \pi/n_1,     & y_i^s=1,
+        \end{cases}
+    \]
+    where $n_0,n_1$ denote the numbers of source samples
+    in each class.
+    Introduce the empirical optimization problem
+    \[
+        \min_{\pi\in[0,1]}
+        \min_{P\in U(a(\pi),b)}
+        \langle C,P\rangle_F.
+    \]
+
+    \item \textbf{Entropic regularization.}
+    Briefly introduce the regularized formulation of Redko
+    et al. and its extension to multiple source domains
+    (JCPOT). Discuss the distinction between unregularized
+    population-level identifiability and regularized
+    empirical estimation.
+\end{itemize}

@@ -1,13 +1,74 @@
 % Planned length: 1 pages
 \subsection{Problem Setting}
 \label{subsec:problem-setting}
+Machine learning models can be used to predict clinical outcomes (e.g., mortality) based on routine patient data such as vital signs, laboratory values and comorbidities. However, models trained on the data of one hospital (the \textit{source domain}) often perform worse on the data of other hospitals (the \textit{target domain}). This may be attributed to differences in the patient populations, local treatment strategies, and documentation practices. Mathematically, these differences can be described as \textit{distribution shifts}. 
+
+Let $\mathcal{X} \subseteq \mathbb{R}^d$ be a Borel set representing
+the feature space and let $\mathcal{Y}$ be a finite set of class
+labels. Let $X$ be a random vector of patient covariates, $Y$ the random variable representing the clinical outcome of interest. Let $P_s, P_t \in \mathcal{P}(\mathcal{X} \times \mathcal{Y})$ the joint distribution of the source and target domain, respectively, where $\mathcal{P}(\mathcal{X} \times \mathcal{Y})$
+denotes the set of probability measures on the measurable space
+\(
+    (\mathcal{X} \times \mathcal{Y},
+    \mathcal{B}(\mathcal{X}) \otimes 2^{\mathcal{Y}}).
+\)
+
+For each domain $i \in \{s,t\}$, we denote the marginal
+distributions of $X$ and $Y$ by $P_i^X$ and $P_i^Y$, respectively,
+defined by
+\[
+    P_i^X(A) := P_i(A \times \mathcal{Y}), \qquad
+    P_i^Y(B) := P_i(\mathcal{X} \times B).
+\]
+
+Furthermore, let $P_i^{Y \mid X}(\cdot \mid x)$ denote the
+conditional distribution of $Y$ given $X=x$ and
+$P_i^{X \mid Y}(\cdot \mid y)$ the conditional distribution
+of $X$ given $Y=y$. These distributions satisfy
+\[
+    \int_A P_i^{Y \mid X}(B \mid x) \, \mathrm{d}P_i^X(x)
+    = P_i(A \times B)
+    = \int_B P_i^{X \mid Y}(A \mid y) \, \mathrm{d}P_i^Y(y)
+\]
+for all $A \in \mathcal{B}(\mathcal{X})$ and
+$B \subseteq \mathcal{Y}$, where both integrands are assumed
+to be measurable.
+
+A \emph{distribution shift} occurs if
+\(
+    P_s \neq P_t.
+\)
+We distinguish between the following types of shifts:
 
 \begin{itemize}
-    \item Source and target domains, available labels (labeled source data and no or few labeled target samples), and prediction task (training using source labels, prediction on unseen target samples).
-    \item Types of \textbf{distribution shift}
-    \begin{itemize}
-        \item \textbf{Class imbalance (label shift)}: Label distributions are different in source and target domain $P_s(Y)\neq P_t(Y)$,, but class-conditional feature distributions are identical $P_s(X\mid Y)=P_t(X\mid Y)$
-        \item \textbf{Covariate shift}: Conditional distributions of the lables with respect to the data are equal in source and target domain, but data distributions are supposed to be different
-    \end{itemize}
-    \item \textbf{OT modeling assumption:} Existence of a label-preserving transformation transporting the source feature distribution to the target feature distribution
+    \item \textbf{Covariate shift}: The distribution of patient
+    characteristics differs between hospitals, while the
+    conditional distribution of the outcome given these
+    characteristics remains unchanged:
+    \[
+        P_s^X \neq P_t^X, \qquad
+        P_s^{Y \mid X} = P_t^{Y \mid X}.
+    \]
+
+    \item \textbf{Label shift}: The distribution of clinical outcomes
+    differs between hospitals, while the conditional distribution
+    of patient characteristics given the outcome remains unchanged:
+    \[
+        P_s^Y \neq P_t^Y, \qquad
+        P_s^{X \mid Y} = P_t^{X \mid Y}.
+    \]
+
+    \item \textbf{Concept shift}: The relationship between patient
+    characteristics and clinical outcomes differs between hospitals:
+    \[
+        P_s^{Y \mid X} \neq P_t^{Y \mid X}.
+    \]
 \end{itemize}
+
+
+\textbf{Domain adaptation} is a machine learning technique that aims to improve the predictive performance of a model on the target domain leveraging information from the source domain. Depending on whether labelled data from the target domain is available, we distinguish between supervised domain adaption (target labels available), semi-supervised domain adaption (only few target labels available) and unsupersived domain adaptation (no target labels available).
+
+Optimal transport can be used to perform such a domain adaptation by alinging the distributions of source and target domains. Specifically, an optimal transport plan is determined that transform the empiricial source domain distribution into the empirical target domain distribution using barycentric projection. Then, a machine learning classifier can be trained on the transformed source data and labels can be directly applied to the target domain samples.
+
+The underlying assumption is that the transformation preservers the information required to predict the outcome, and that that information is applicable in the target domain. Whether this assumption holds in specific cases determines if optimal transport can be successfully applied for domain adaptation.
+
+\todo{references}

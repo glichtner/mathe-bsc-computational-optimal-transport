@@ -3,3 +3,68 @@
 \label{subsec:recovery-domain-transformations}
 
 %Affiner Rekonstruktionssatz, Fehlerabschätzung, Grenzen
+The goal of domain adaptation is to recover the transformation between the source and target samples. Following \cite[Section~3.4]{courtyOptimalTransportDomain2017} we here discuss the (rather simple) case of an affine transformation, which can be recovered exactly using the discussed methods:
+
+\begin{theorem}{Exact recovery of affine transformation}{exact-recovery-affine}
+    Let $\mu_s := \sum_{i=1}^{n} p_i^s \delta_{x_i^s}$ and $\mu^t := \sum_{i=1}^{n} p_i^t \delta_{x_i^t}$ be the discrete distributions of the $n$ source and the $n$ target samples. 
+    Under the following conditions:
+    \begin{enumerate}
+        \item All source samples are distinct: $x_i^s \neq x_j^s \quad\forall\; i \neq j$
+        \item Equal weights: $p_i^s = p_i^t = \frac{1}{n}\quad \forall 1\leq i,j \leq n$
+        \item Target samples are an affine transformation of the source samples: $x_i^t = \mat{A}x_i^s+\vect{b}$ with $\vect{b} \in \mathbb{R}^d$ and $\mat{A}$ is a strictly positive definite matrix.
+        \item Cost function is $c(x^s, x^t) := \| x^s-x^t \|_2^2$
+    \end{enumerate}
+    Then the solution of the optimal transport problem is $$\gamma_0 = \frac{1}{n} \mat{I}_n$$ and the barycentric projection reconstructs the transport function $T_0$ such that $T_0(x_i^s) = \mat{A}x_i^s + \vect(b) = x_i^t$.
+\end{theorem}
+
+\begin{proof}
+Let $\gamma$ be a permitted transport plan, and $\gamma_0 = \frac{1}{n} \mat{I}_n$. To prove that $\gamma_0$ is the unique optimal transport
+plan, it suffices to show that $\frobenius{C}{\gamma-\gamma_0} \geq 0$
+with equality if and only if $\gamma = \gamma_0$.
+Multiplying out the cost matrix $C_{ij} := \left(c(x_i^s, x_j^t) \right)_{ij}$ yields:
+\[
+\begin{alignedat}{2}
+    C_{ij} = c(x_i^s, x^t_j) &= \|x_i^s - x_j^t\|_2^2 & \\
+    &= \| x_i^s - \mat{A}x_j^s - b \|^2_2 & \\
+    &= (x_i^s - \mat{A}x_j^s - b)^\top (x_i^s - \mat{A}x_j^s - b) & \\
+    &= ((x_i^s)^\top - (\mat{A}x_j^s)^\top - b^\top)
+       (x_i^s - \mat{A}x_j^s - b) \\
+    &= \|x_i^s\|_2^2
+       - (x_i^s)^\top \mat{A}x_j^s
+       - (x_i^s)^\top b 
+   - (\mat{A}x_j^s)^\top x_i^s
+       + \|\mat{A}x_j^s\|_2^2
+       + (\mat{A}x_j^s)^\top b 
+    - b^\top x_i^s
+       + b^\top \mat{A}x_j^s
+       + \|b\|_2^2 \\
+    &= \|x_i^s\|_2^2
+       + \|\mat{A}x_j^s\|_2^2
+       + \|b\|_2^2 - 2(x_i^s)^\top \mat{A}x_j^s
+       - 2(x_i^s)^\top b
+       + 2b^\top \mat{A}x_j^s \\
+    &= \|x_i^s\|_2^2
+       + \|\mat{A}x_j^s + b\|_2^2
+       - 2(x_i^s)^\top b
+       - 2(x_i^s)^\top \mat{A}x_j^s.
+\end{alignedat}
+\]
+
+We now have
+\[
+\frobenius{C}{\gamma} - \frobenius{C}{\gamma_0} = \frobenius{C}{\gamma-\gamma_0}
+\]
+
+As both $\gamma$ and $\gamma_0$ are permissible, they satisfy the marginal constraints:
+
+\[
+\sum_{j=1}^n\gamma_{ij}
+=\sum_{j=1}^n(\gamma_0)_{ij}
+=\frac1n
+=\sum_{i=1}^n\gamma_{ij}
+=\sum_{i=1}^n(\gamma_0)_{ij}
+\]
+
+
+
+\end{proof}
