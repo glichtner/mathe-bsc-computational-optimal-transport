@@ -2,6 +2,49 @@
 \subsection{Class label-aware regularization}
 \label{subsec:class-label-aware-regularization}
 
+So far the domain adaption problem has been described without considering any available information about source labels. To leverage that information in the optimal transport problem, \cite{courtyOptimalTransportDomain2017} introduced a class-aware regularization scheme. The idea is that a transport plan should conserve class labels from the source domain samples in the target samples, i.e., a target sample should not receive mass from source samples with different classes.
+
+\begin{definition}{Class-aware regularized optimal transport problem}{class-aware-ot}
+Given a cost matrix $C$, the entropic regularization function $\Omega_s$, a label class-based regularization function $\Omega_c$ and regularization strength parameters $\lambda,\eta \geq 0$, the class-aware regularized optimal transport problem is:
+\[
+\min_{\gamma\in U(a,b)} \;  \frobenius{C}{\gamma} + \lambda H(\gamma) + \eta \Omega_c(\gamma)
+\]
+\end{definition}
+
+\cite{courtyOptimalTransportDomain2017} introduce two different choices for $\Omega_c$, which we will discuss in more detail here.
+
+\paragraph{Group-sparsity regularizer.}
+
+\begin{definition}{Group-sparsity Regularizer}{group-lasso-reg}
+    Let $\mathcal{C}$ be the set of classes and let
+    \[
+        \mathcal{I}_k := \{i \in \{1,\ldots,n_s\} \mid y_i^s = k\}
+    \]
+    denote the index set of source samples belonging to class
+    $k \in \mathcal{C}$. Furthermore, let
+    \(
+        \gamma(\mathcal{I}_k,j) := (\gamma_{ij})_{i\in\mathcal{I}_k}
+    \)
+    denote the subvector of the $j$-th column of $\gamma$
+    corresponding to source samples of class $k$.
+
+    The group lasso regularizer is defined as
+    \[
+        \Omega_c(\gamma)
+        := \sum_{j=1}^{n_t}\sum_{k\in\mathcal{C}}
+        \|\gamma(\mathcal{I}_k,j)\|_2
+        = \sum_{j=1}^{n_t}\sum_{k\in\mathcal{C}}
+        \sqrt{\sum_{i\in\mathcal{I}_k}\gamma_{ij}^2}.
+    \]
+\end{definition}
+
+\cite{courtyOptimalTransportDomain2017} labels this an $\ell_1-\ell_2$ regularizer, because we first regularize with respect to the $\ell_2$-norm within each of the class $k\in\mathcal{C}$ and then with respect to the $\ell_1$-norm across the classes (in the outer sum), effectively setting individual groups to 0. Hence, this specific regularization is also called a Group-Lasso (least absolute shrinkage and selection operator) regularizer.
+
+
+
+\paragraph{Laplacian regularizer.}
+
+
 \noindent\textit{References:} \cite[Sections~4.1-4.2 and 5]{courtyOptimalTransportDomain2017}.
 
 \begin{itemize}
