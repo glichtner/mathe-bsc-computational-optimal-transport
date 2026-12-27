@@ -13,7 +13,7 @@ Given a cost matrix $C$, the entropic regularization function $\Omega_s$, a labe
 
 \cite{courtyOptimalTransportDomain2017} introduce two different choices for $\Omega_c$, which we will discuss in more detail here.
 
-\paragraph{Group-sparsity regularizer.}
+\subsubsection{Group-sparsity regularizer}
 
 \begin{definition}{Group-sparsity Regularizer}{group-lasso-reg}
     Let $\mathcal{C}$ be the set of classes and let
@@ -62,31 +62,113 @@ The group lasso regularizer combines an $\ell_2$ norm within the classes $k\in\m
 \end{proof}
 \todo{check}
 
-\paragraph{Laplacian regularizer.}
+\subsubsection{Laplacian regularizer}
+The second class-based regularizer introduced by \cite{courtyOptimalTransportDomain2017} aims at preserving the local neighborhood structure of the source domain, i.e., samples that are similar in the source domain  should be close to each other in the target domain.
+
+\begin{definition}{Laplacian regularizer}{laplacian-regularizer}
+    Let $\mat{S} \in \mathbb{R}^{n_s \times n_s}_{\geq0}$ be a symmetric matrix encoding the pairwise similarity between source samples, and let $T_\gamma$ denote the barycentric projection associated with the transport plan $\gamma$. The Laplacian regularizer is defined as
+    \[
+    \Omega_c(\gamma) := \frac{1}{2 n^2_s}\sum_{i,j=1}^{n_s} \mat{S}_{ij} \| T_\gamma(\vect{x}_i) - T_\gamma(\vect{x}_j)\|_2^2
+    \]
+\end{definition}
+
+The factor $1/2$ accounts for the fact that each unordered
+pair of distinct samples occurs twice in the summation and differs here from the notation of \cite{courtyOptimalTransportDomain2017}. \todo{check thoroughly}
+
+If samples $x_i^s$ and $x_j^s$ are considered similar, typically because of geometric closeness in the source domain and/or because of the same class label, $\mat{S}_{ij} = \mat{S}_{ji}$ contains a large positive values, whereas for less similar or distinct pairs, $\mat{S}_{ij}$ is small or 0. Class information can be incorporated by setting $S_{ij}=0$ if samples $x_i^s,x_j^s$ belong to distinct classes.
+
+One possible choice of $\mat{S}$ is given by a Gaussian kernel with:
+\[
+S_{ij} = \begin{cases}
+   \exp\left(-\frac{\|x_i^s-x_j^s\|_2^2}{2\sigma^2}\right), \sigma>0 & \text{if both samples belong to the same class,} \\
+    0  & \text{otherwise.}
+  \end{cases}
+\]
+Consider a single summand of the Laplacian regularizer.
+\[
+    \underbrace{S_{ij}^s}_{\substack{\text{Similarity}\\\text{before transport}}}
+    \quad\cdot\quad
+    \underbrace{\|T_\gamma(x_i^s)-T_\gamma(x_j^s)\|_2^2}
+    _{\substack{\text{Squared distance}\\\text{after transport}}}
+\]
+Consequently, large distances between transported samples
+are penalized more strongly if the corresponding source
+samples exhibit high similarity.
+
+The similarity matrix $\mat{S}$ can be interpreted as the
+adjacency matrix of a weighted undirected graph whose nodes
+represent the source samples and whose edge weights encode
+their pairwise similarities.
+
+The degree of a node $i$ is the sum of the weights of all edges incident to it: $d_i := \sum_{j=1}^{n_s} S_{ij}$. The degree matrix is the diagonal matrix of these weighted degrees: $\mat{D}:=\diag(d_1,\ldots, d_n) = \diag(\mat{S}\vect{1}_{n_s})$. The Laplacian matrix $L$ of the graph is then defined as
+\[
+    L:= \mat{D} - \mat{S} = \diag(\mat{S}\vect{1}_{n_s}) - \mat{S}
+\]
+
+\begin{proposition}{Matrix representation of the Laplacian regularizer}{laplacian-regularizer-matrix-representation}
+    Let $\mat{X}_t$ denote the matrix of target domain samples. If the source sample weights are uniform, i.e. $a_i = \frac{1}{n_s}$, the Laplacian regularizer can be written as
+    \[
+    \Omega_c(\gamma) = \tr(\mat{X}_t^\top \gamma^\top \mat{L} \gamma \mat{X}_t)
+    \]
+\end{proposition}
+\begin{proof}
+Let $z := (z_1, \ldots, z_{n_s}) \in \mathbb{R}^{n_s}$. We get
+
+\begin{align*}
+    z^\top L z &= z^\top D z - z^\top S z \tag{definition of $L$}\\
+    &= \sum_{i=1}^{n_s} d_i z_i^2 - \sum_{i,j}^{n_s} z_i z_j S_{ij} \\
+    &= \sum_{i=1}^{n_s} \underbrace{\sum_{j=1}^{n_s} S_{ij}}_{=d_i} z_i^2 - \sum_{i,j}^{n_s} z_i z_j S_{ij} \tag{$d_i = \sum_j S_{ij}$}\\
+    &= \frac{1}{2} \sum_{i=1}^{n_s} \sum_{j=1}^{n_s} S_{ij} z_i^2 + \frac{1}{2} \sum_{j=1}^{n_s} \sum_{i=1}^{n_s} S_{ij} z_j^2  - \sum_{i,j=1}^{n_s} z_i z_j S_{ij}  \tag{symmetry of $S$} \\
+    &= \frac{1}{2} \sum_{i,j=1}^{n_s} S_{ij} \left ( z_i^2 - 2 z_i z_j + z_j^2 \right) \\
+    &= \frac{1}{2} \sum_{i,j=1}^{n_s} S_{ij} \left ( z_i - z_j \right)^2 \\
+    &\geq 0.
+    \tag{$S_{ij}\geq 0$}
+\end{align*}
+This shows that $\mat{L}$ is positive semi-definite. Next we generalize to $d$-dimensional samples: Let $\mat{Z} \in \mathbb{R}^{n_s \times d}$ be a matrix
+with rows $\vect{z}_i^\top$ and columns $\mat{Z}_{\cdot k}$. Using the above identify to each column of $\mat{Z}$ we obtain:
+\begin{align*}
+    \tr \left( \mat{Z}^\top \mat{L} \mat{Z} \right) 
+    &= \sum_{k=1}^{d} (\mat{Z}_{\cdot k})^\top \mat{L} \mat{Z}_{\cdot k} \\
+    &= \frac{1}{2} \sum_{k=1}^{d}\sum_{i,j=1}^{n_s} S_{ij} (Z_{ik} - Z_{jk})^2 \\
+    &= \frac{1}{2} \sum_{i,j=1}^{n_s} \mat{S}_{ij} \sum_{k=1}^{d} (\mat{Z}_{ik} - \mat{Z}_{jk} )^2 \tag{following $z^\top \mat{L} z$} \\
+    &= \frac{1}{2} \sum_{i,j=1}^{n_s} \mat{S}_{ij} \|\vect{z}_i - \vect{z}_j\|_2^2.
+\end{align*}
+
+Since the source sample weights are uniform, the matrix
+representation of the barycentric projection is given by
+\[
+    \widehat{\mat{X}}_s
+    = \diag(a)^{-1}\gamma\mat{X}_t
+    = n_s\gamma\mat{X}_t.
+\]
+Setting $\mat{Z} = \widehat{\mat{X}}_s$, we obtain
+\begin{align*}
+    \Omega_c(\gamma)
+    &= \frac{1}{2n_s^2}\sum_{i,j=1}^{n_s}
+       S_{ij}\|T_\gamma(x_i^s)-T_\gamma(x_j^s)\|_2^2 \\
+    &= \frac{1}{n_s^2}
+       \tr(\widehat{\mat{X}}_s^\top \mat{L}
+       \widehat{\mat{X}}_s) \\
+    &= \frac{1}{n_s^2}
+       \tr((n_s\gamma\mat{X}_t)^\top \mat{L}
+       (n_s\gamma\mat{X}_t)) \\
+    &= \tr(\mat{X}_t^\top \gamma^\top \mat{L}
+       \gamma \mat{X}_t). \qedhere
+\end{align*}
+\todo{ist hier alles definiert? können wir konsistenter sein?}
+
+\end{proof}
 
 
-\noindent\textit{References:} \cite[Sections~4.1-4.2 and 5]{courtyOptimalTransportDomain2017}.
+% | Inhalt | Darstellung |
+% |---|---|
+% | Motivation der Nachbarschaftserhaltung | Einleitung |
+% | Similarity Matrix und gewichteter Graph | Definition |
+% | Graph Laplacian | Definition |
+% | Quadratische Form der Laplace-Matrix und positive Semidefinitheit | Lemma + Beweis |
+% | Laplacian-Regularizer | Definition |
+% | Äquivalente Darstellung mittels Spur | Proposition + Beweis |
+% | Konvexität | Lemma + Beweis |
+% | Gradient des Regularizers | Herleitung im GCG-Abschnitt |
 
-\begin{itemize}
-    \item \textbf{Aim:} Incorporating source label information
-    into optimal transport to preserve class structure
-    during domain adaptation
-    \item \textbf{Formulation:}
-    Transport cost + entropic regularization + class-based regularization
-    \begin{itemize}
-        \item \textbf{Group-sparsity regularization:}
-        Penalizing couplings that associate target samples
-        with source samples from different classes
-        \cite[Section~4.1.1]{courtyOptimalTransportDomain2017}
-    
-        \item \textbf{Laplacian regularization:}
-        Preserving neighborhood and class structure
-        during transport
-        \cite[Section~4.1.2]{courtyOptimalTransportDomain2017}
-    \end{itemize}
-    \item \textbf{Existence and uniqueness} of the regularized solution for $\varepsilon>0$
-    \cite[Section~5]{courtyOptimalTransportDomain2017}
-    + \textbf{proof}
-    \item \textbf{Semi-supervised domain adaptation} using additional target labels 
-
-\end{itemize}
+\subsubsection{Semi-supervised domain adaptation}
