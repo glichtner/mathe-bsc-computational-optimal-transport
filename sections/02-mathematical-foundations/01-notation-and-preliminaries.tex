@@ -40,6 +40,14 @@
     & The $i$-th entry of a vector and the $(i,j)$-th
       entry of a matrix, respectively. \\
 
+    $(\mat{A}_\epsilon)_{ij}$, $(\mat{A}\vect{u})_i$
+    & Entries of matrices and vectors that already carry a
+      subscript or are given by an expression. \\
+
+    $\mat{A}_{i\cdot}$, $\mat{A}_{\cdot k}$
+    & The $i$-th row and the $k$-th column of a matrix,
+      respectively. \\
+
     $\vect{1}_n$
     & Vector of dimension $n$ with all entries equal to one. \\
 
@@ -60,7 +68,12 @@
     & Frobenius inner product:
       $\frobenius{\mat{A}}{\mat{B}}
       = \sum_{i,j} A_{ij} B_{ij}
-      = \operatorname{tr}(\mat{A}^\top \mat{B})$. \\
+      = \tr(\mat{A}^\top \mat{B})$. \\
+
+    $\langle \vect{u}, \vect{v} \rangle$
+    & Euclidean inner product:
+      $\langle \vect{u}, \vect{v} \rangle
+      = \vect{u}^\top \vect{v} = \sum_i u_i v_i$. \\
 
     $\elemmul{\vect{u}}{\vect{v}}$
     & Componentwise multiplication:
@@ -84,11 +97,11 @@
     \multicolumn{2}{@{}l}{\textit{Norms and distances}} \\[4pt]
 
     $\|\vect{u}\|_1$
-    & $\ell^1$ norm:
+    & $\ell_1$ norm:
       $\|\vect{u}\|_1 = \sum_i |u_i|$. \\
 
     $\|\vect{u}\|_2$
-    & Euclidean norm:
+    & Euclidean norm ($\ell_2$ norm):
       $\|\vect{u}\|_2 = \sqrt{\sum_i u_i^2}$. \\
 
     $\|\vect{u}\|_\infty$
@@ -110,4 +123,4 @@
       for strictly positive vectors. \\
 
     \bottomrule
-\end{longtable}(Pϵ(ℓ)​)ij​=ui(ℓ)​(Kϵ​)ij​vj(ℓ)​
+\end{longtable}

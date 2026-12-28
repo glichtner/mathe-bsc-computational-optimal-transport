@@ -14,59 +14,59 @@
 %     \item \textbf{Numerical implementation}: Inner and outer stopping criteria
 % \end{itemize}
 
-Having introduced the class-aware regularization scheme (\cref{def:class-aware-ot}), we now turn to the question how to solve the resulting optimization problem. Recall that for the entropically regularized OT problem, the optimal solution $P_\varepsilon^\ast$ could be factorized into
+Having introduced the class-aware regularization scheme (\cref{def:class-aware-ot}), we now turn to the question how to solve the resulting optimization problem. Recall that for the entropically regularized OT problem, the optimal solution $\mat{P}_\epsilon^*$ could be factorized into
 \[
-P_\varepsilon^\ast = \diag(\vect{u}) \mat{K}_\varepsilon\diag(\vect{v}),
+\mat{P}_\epsilon^* = \diag(\vect{u}) \mat{K}_\epsilon\diag(\vect{v}),
 \]
-with scaling vectors $\vect{u},\vect{v}$ and the Gibbs-Kernel $K_\epsilon$. Since the Gibbs-Kernel depends only on the cost matrix $\mat{C}$ and the regularization parameter $\varepsilon$, it can be computed in advance, and the scaling vectors can be computed using Sinkhorn's algorithm.
+with scaling vectors $\vect{u},\vect{v}$ and the Gibbs-Kernel $\mat{K}_\epsilon$. Since the Gibbs-Kernel depends only on the cost matrix $\mat{C}$ and the regularization parameter $\epsilon$, it can be computed in advance, and the scaling vectors can be computed using Sinkhorn's algorithm.
 
 When performing the same factorization scheme to the class-aware regularized OT problem, we get the following Lagrangian:
 \[
 \begin{aligned}
 \mathcal L(\gamma,\alpha,\beta)
-&=\langle C,\gamma\rangle_F -\varepsilon H(\gamma) +\eta\Omega_c(\gamma)
-+\alpha^\top(a-\gamma\mathbf 1_{n_t})
-+\beta^\top(b-\gamma^\top\mathbf 1_{n_s}).
+&=\frobenius{\mat{C}}{\gamma} -\epsilon H(\gamma) +\eta\Omega_c(\gamma)
++\alpha^\top(\vect{a}-\gamma\vect{1}_{n_t})
++\beta^\top(\vect{b}-\gamma^\top\vect{1}_{n_s}).
 \end{aligned}
 \]
 
 Differentiating the Lagrangian with respect to $\gamma_{ij}$ and setting the resulting derivative equal to zero, we obtain
 \[
 \frac{\partial\mathcal L}{\partial\gamma_{ij}}
-(\gamma^\ast,\alpha^\ast,\beta^\ast)
-= C_{ij} +\varepsilon\log\gamma_{ij}^\ast +\underbrace{ \eta\frac{\partial\Omega_c}{\partial\gamma_{ij}}(\gamma^\ast)}_{\text{additional term}}  -\alpha_i^\ast  -\beta_j^\ast = 0.
+(\gamma^*,\alpha^*,\beta^*)
+= C_{ij} +\epsilon\log\gamma_{ij}^* +\underbrace{ \eta\frac{\partial\Omega_c}{\partial\gamma_{ij}}(\gamma^*)}_{\text{additional term}}  -\alpha_i^*  -\beta_j^* = 0.
 \]
 Rearranging and exponentiating, we obtain:
 \[
 \begin{aligned}
-\varepsilon\log\gamma_{ij}^\ast
-&=\alpha_i^\ast+\beta_j^\ast-C_{ij}
--\eta(\nabla\Omega_c(\gamma^\ast))_{ij}\\
-\log\gamma_{ij}^\ast
-&=\frac{\alpha_i^\ast+\beta_j^\ast-C_{ij}
--\eta(\nabla\Omega_c(\gamma^\ast))_{ij}}{\varepsilon}\\
-\gamma_{ij}^\ast
+\epsilon\log\gamma_{ij}^*
+&=\alpha_i^*+\beta_j^*-C_{ij}
+-\eta(\nabla\Omega_c(\gamma^*))_{ij}\\
+\log\gamma_{ij}^*
+&=\frac{\alpha_i^*+\beta_j^*-C_{ij}
+-\eta(\nabla\Omega_c(\gamma^*))_{ij}}{\epsilon}\\
+\gamma_{ij}^*
 &=\exp\left(
-\frac{\alpha_i^\ast+\beta_j^\ast-C_{ij}
--\eta(\nabla\Omega_c(\gamma^\ast))_{ij}}{\varepsilon}
+\frac{\alpha_i^*+\beta_j^*-C_{ij}
+-\eta(\nabla\Omega_c(\gamma^*))_{ij}}{\epsilon}
 \right)\\
 &=
-\underbrace{\exp\left(\frac{\alpha_i^\ast}{\varepsilon}\right)}_{=:u_i^\ast}
+\underbrace{\exp\left(\frac{\alpha_i^*}{\epsilon}\right)}_{=:u_i^*}
 \underbrace{\exp\left(
--\frac{C_{ij}+\eta(\nabla\Omega_c(\gamma^\ast))_{ij}}
-{\varepsilon}
-\right)}_{=:K_{ij}(\gamma^\ast)}
-\underbrace{\exp\left(\frac{\beta_j^\ast}{\varepsilon}\right)}_{=:v_j^\ast}.
+-\frac{C_{ij}+\eta(\nabla\Omega_c(\gamma^*))_{ij}}
+{\epsilon}
+\right)}_{=:K_{ij}(\gamma^*)}
+\underbrace{\exp\left(\frac{\beta_j^*}{\epsilon}\right)}_{=:v_j^*}.
 \end{aligned}
 \]
 
 And thus the optimal transport plan $\gamma^*$ is given by
 \begin{equation}
     \boxed{
-    \gamma^\ast
-    = \diag(\vect{u}^\ast)
-    \mat{K}(\gamma^\ast)
-    \diag(\vect{v}^\ast)
+    \gamma^*
+    = \diag(\vect{u}^*)
+    \mat{K}(\gamma^*)
+    \diag(\vect{v}^*)
     }
     \label{eq:class-aware-factorization}
 \end{equation}
@@ -77,22 +77,22 @@ To address this problem, \cite{courtyOptimalTransportDomain2017} use the \textit
 
 \begin{proposition}{Existence and Uniqueness of the Optimal
 Transport Plan}{exist-unique-class-aware-regularized-ot}
-    Let $\varepsilon > 0$, $\eta \geq 0$ and let
-    $\Omega_c \colon U(a,b) \to \mathbb{R}_{\geq 0}$
-    be continuous and convex. Then the class-aware regularized OT problem admits a unique solution $\gamma^\ast \in U(a,b)$.
+    Let $\epsilon > 0$, $\eta \geq 0$ and let
+    $\Omega_c \colon U(\vect{a},\vect{b}) \to \mathbb{R}_{\geq 0}$
+    be continuous and convex. Then the class-aware regularized OT problem admits a unique solution $\gamma^* \in U(\vect{a},\vect{b})$.
 \end{proposition}
 \begin{proof}
-    The objective function of the entropically regularized OT problem is continuous on $U(a,b)$. By assumption, $\Omega_c(\gamma)$ is also continuous on $U(a,b)$. Since $U(a,b)$ is non-empty and compact, the existence of a minimizer follows from the Weierstrass extreme value theorem.
+    The objective function of the entropically regularized OT problem is continuous on $U(\vect{a},\vect{b})$. By assumption, $\Omega_c(\gamma)$ is also continuous on $U(\vect{a},\vect{b})$. Since $U(\vect{a},\vect{b})$ is non-empty and compact, the existence of a minimizer follows from the Weierstrass extreme value theorem.
     
     Likewise, we have 
     \[
-    \underbrace{\langle C,\gamma\rangle_F}_{\text{linear}}
+    \underbrace{\frobenius{\mat{C}}{\gamma}}_{\text{linear}}
     +
-    \underbrace{(-\varepsilon H(\gamma))}_{\text{strictly convex}}
+    \underbrace{(-\epsilon H(\gamma))}_{\text{strictly convex}}
     +
     \underbrace{\eta\Omega_c(\gamma)}_{\text{convex}}.
     \]
-    Hence, the objective function is strictly convex on $U(a,b)$, implying the uniqueness of the minimizer.
+    Hence, the objective function is strictly convex on $U(\vect{a},\vect{b})$, implying the uniqueness of the minimizer.
 \end{proof}
 
 

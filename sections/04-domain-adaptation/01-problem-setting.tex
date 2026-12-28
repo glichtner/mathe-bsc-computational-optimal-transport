@@ -20,12 +20,12 @@ defined by
     P_i^Y(B) := P_i(\mathcal{X} \times B).
 \]
 
-Furthermore, let $P_i^{Y \mid X}(\cdot \mid x)$ denote the
-conditional distribution of $Y$ given $X=x$ and
+Furthermore, let $P_i^{Y \mid X}(\cdot \mid \vect{x})$ denote the
+conditional distribution of $Y$ given $X=\vect{x}$ and
 $P_i^{X \mid Y}(\cdot \mid y)$ the conditional distribution
 of $X$ given $Y=y$. These distributions satisfy
 \[
-    \int_A P_i^{Y \mid X}(B \mid x) \, \mathrm{d}P_i^X(x)
+    \int_A P_i^{Y \mid X}(B \mid \vect{x}) \, \mathrm{d}P_i^X(\vect{x})
     = P_i(A \times B)
     = \int_B P_i^{X \mid Y}(A \mid y) \, \mathrm{d}P_i^Y(y)
 \]

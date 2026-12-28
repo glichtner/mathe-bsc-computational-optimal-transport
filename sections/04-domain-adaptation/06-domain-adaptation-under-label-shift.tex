@@ -16,11 +16,11 @@ Redko, Reweighting und Rekonstruktion der Klassenanteile
 
     \item \textbf{Lemma and proof.}
     For binary classification with empirical class proportions
-    $\hat{\pi}_s$ and $\hat{\pi}_t$, show that any transport
-    plan $P \in U(a,b)$ satisfies
+    $\widehat{\pi}_s$ and $\widehat{\pi}_t$, show that any transport
+    plan $\mat{P} \in U(\vect{a},\vect{b})$ satisfies
     \[
         \sum_{\substack{i,j\\y_i^s \neq y_j^t}} P_{ij}
-        \geq |\hat{\pi}_s - \hat{\pi}_t|.
+        \geq |\widehat{\pi}_s - \widehat{\pi}_t|.
     \]
     Prove the inequality directly from the marginal constraints.
 
@@ -65,8 +65,8 @@ Redko, Reweighting und Rekonstruktion der Klassenanteile
     Introduce the empirical optimization problem
     \[
         \min_{\pi\in[0,1]}
-        \min_{P\in U(a(\pi),b)}
-        \langle C,P\rangle_F.
+        \min_{\mat{P}\in U(\vect{a}(\pi),\vect{b})}
+        \frobenius{\mat{C}}{\mat{P}}.
     \]
 
     \item \textbf{Entropic regularization.}
