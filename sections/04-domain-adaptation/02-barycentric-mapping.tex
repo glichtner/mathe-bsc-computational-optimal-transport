@@ -1,50 +1,48 @@
 \subsection{Barycentric Mapping}
 \label{subsec:barycentric-mapping}
 
-As discussed in the transition from the Monge- to the Kantorovich problem, the optimal transport plan may the probability mass of a single source sample to multiple target samples. However, when training a ML classifier, we need to transform one source domain point $x_i^s$ to one point $\widehat x_i^s$ in the target domain. This can be approached through \textbf{barycentric projection}. The idea is to represent the target samples to which a source sample distributes its mass as a single point in the target domain that minimizes the weighted sum of transport costs to these target samples.
+As discussed in the transition from the Monge- to the Kantorovich problem, the optimal transport plan may the probability mass of a single source sample to multiple target samples. However, when training a ML classifier, we need to transform one source domain point $\vect{x}_i^s$ to one point $\widehat{\vect{x}}_i^s$ in the target domain. This can be approached through \textbf{barycentric projection}. The idea is to represent the target samples to which a source sample distributes its mass as a single point in the target domain that minimizes the weighted sum of transport costs to these target samples.
 
-\todo{gamma, vs gamma0 vs gamma-ij}
-
-Following \cite{courtyOptimalTransportDomain2017}, for a given optimal transport plan $\gamma$, we can define the barycentric mapping of a source domain point $x_i^s$ by
+Following \cite{courtyOptimalTransportDomain2017}, for a given optimal transport plan $\mat{P}$, we can define the barycentric mapping of a source domain point $\vect{x}_i^s$ by
 \begin{equation}
-    \widehat{x}_i^s = T_\gamma(x_i^s)
-    := \argmin_{x \in \mathbb{R}^d} \sum_{j=1}^{n_t} \gamma_{ij} c(x,x_j^t)
+    \widehat{\vect{x}}_i^s = T_{\mat{P}}(\vect{x}_i^s)
+    := \argmin_{\vect{x} \in \mathbb{R}^d} \sum_{j=1}^{n_t} P_{ij} c(\vect{x},\vect{x}_j^t)
     \label{eq:barycentric mapping}
 \end{equation}
 where $c$ is the cost function. 
 
 In the following, we consider the squared Euclidean cost
-$c(x,y) = \|x-y\|_2^2$. This choice yields a strictly convex
+$c(\vect{x},\vect{x}') = \|\vect{x}-\vect{x}'\|_2^2$. This choice yields a strictly convex
 minimization problem for each source sample of positive mass
 and admits a closed-form solution given by the weighted arithmetic
 mean of the target samples.
 
 
 \begin{theorem}{Barycentric mapping for squared Euclidean cost function}{barycentric-mapping}
-    Let $\gamma \in U(a,b)$ be a transport plan with $a_i > 0 \forall i \in \{1,\ldots,n_s\}$. For $c(x,y) = \|x-y\|_2^2$ the barycentric projection $T_\gamma$ is unique and given by
+    Let $\mat{P} \in U(\vect{a},\vect{b})$ be a transport plan with $a_i > 0 \forall i \in \{1,\ldots,n_s\}$. For $c(\vect{x},\vect{x}') = \|\vect{x}-\vect{x}'\|_2^2$ the barycentric projection $T_{\mat{P}}$ is unique and given by
     \[
     \boxed{
-    T_\gamma(x_i^s)
+    T_{\mat{P}}(\vect{x}_i^s)
     =
     \frac{1}{a_i}
-    \sum_{j=1}^{n_t}\gamma_{ij}x_j^t.
+    \sum_{j=1}^{n_t} P_{ij}\vect{x}_j^t.
     }
     \]
 \end{theorem}
 \begin{proof}
 Substituting the squared Euclidean cost into \eqref{eq:barycentric mapping} and expanding the squared norm yields the objective function
 \begin{align*}
-    f_i(x) :&= \sum_{j=1}^{n_t} \gamma_{ij} \|x-x_j^t\|_2^2  \\
-    &= \sum_{j=1}^{n_t} \gamma_{ij} \left (  \|x\|_2^2 - 2 \left\langle x, x_j^t \right\rangle + \|x_j^t\|_2^2 \right )\\
-    &= \underbrace{\sum_{j=1}^{n_t} \gamma_{ij}}_{=\,a_i} \|x\|_2^2 - 2 \left\langle x,  \sum_{j=1}^{n_t} \gamma_{ij} x_j^t \right\rangle + \sum_{j=1}^{n_t} \gamma_{ij} \|x_j^t\|_2^2 
+    \varphi_i(\vect{x}) :&= \sum_{j=1}^{n_t} P_{ij} \|\vect{x}-\vect{x}_j^t\|_2^2  \\
+    &= \sum_{j=1}^{n_t} P_{ij} \left (  \|\vect{x}\|_2^2 - 2 \left\langle \vect{x}, \vect{x}_j^t \right\rangle + \|\vect{x}_j^t\|_2^2 \right )\\
+    &= \underbrace{\sum_{j=1}^{n_t} P_{ij}}_{=\,a_i} \|\vect{x}\|_2^2 - 2 \left\langle \vect{x},  \sum_{j=1}^{n_t} P_{ij} \vect{x}_j^t \right\rangle + \sum_{j=1}^{n_t} P_{ij} \|\vect{x}_j^t\|_2^2 
 \end{align*}
-Differentiating $f_i$ with respect to $x$ yields
+Differentiating $\varphi_i$ with respect to $\vect{x}$ yields
 \begin{align*}
-    &\nabla f_i(x) = 2 a_i x - 2 \sum_{j=1}^{n_t} \gamma_{ij} x_j^t \\
-    \Rightarrow &\nabla f_i(x) = 0 \quad\Longleftrightarrow\quad  x = \frac{1}{a_i}  \sum_{j=1}^{n_t} \gamma_{ij}x_j^t
+    &\nabla \varphi_i(\vect{x}) = 2 a_i \vect{x} - 2 \sum_{j=1}^{n_t} P_{ij} \vect{x}_j^t \\
+    \Rightarrow &\nabla \varphi_i(\vect{x}) = 0 \quad\Longleftrightarrow\quad  \vect{x} = \frac{1}{a_i}  \sum_{j=1}^{n_t} P_{ij}\vect{x}_j^t
 \end{align*}
 Differentiating once more yields the Hessian\[
-\nabla^2 f_i(x)
+\nabla^2 \varphi_i(\vect{x})
 =
 \begin{pmatrix}
 2a_i&0&\cdots&0\\
@@ -52,17 +50,17 @@ Differentiating once more yields the Hessian\[
 \vdots&\vdots&\ddots&\vdots\\
 0&0&\cdots&2a_i
 \end{pmatrix}
-=2a_iI_d.
+=2a_i\mat{I}_d.
 \]
 Since $a_i > 0$ by assumption, we have
 \[
-    v^\top \nabla^2 f_i(x) v
-    = v^\top (2a_iI_d)v
-    = 2a_i\|v\|_2^2 > 0
+    \vect{v}^\top \nabla^2 \varphi_i(\vect{x}) \vect{v}
+    = \vect{v}^\top (2a_i\mat{I}_d)\vect{v}
+    = 2a_i\|\vect{v}\|_2^2 > 0
 \]
-for all $v \in \mathbb{R}^d \setminus \{0\}$.
-Thus, the Hessian is positive definite for all $x \in \mathbb{R}^d$,
-implying that $f_i$ is strictly convex. Consequently, the stationary
+for all $\vect{v} \in \mathbb{R}^d \setminus \{0\}$.
+Thus, the Hessian is positive definite for all $\vect{x} \in \mathbb{R}^d$,
+implying that $\varphi_i$ is strictly convex. Consequently, the stationary
 point obtained above is the unique global minimizer.
 
 \end{proof}
@@ -70,15 +68,15 @@ point obtained above is the unique global minimizer.
 
 
 
-Since $\gamma_{ij} \geq 0$ and
+Since $P_{ij} \geq 0$ and
 \[
-    \sum_{j=1}^{n_t}\frac{\gamma_{ij}}{a_i} = 1,
+    \sum_{j=1}^{n_t}\frac{P_{ij}}{a_i} = 1,
 \]
 the barycentric projection of each source sample is a convex
 combination of the target samples. In particular,
 \[
-    T_\gamma(x_i^s)
-    \in \operatorname{conv}\{x_1^t,\ldots,x_{n_t}^t\}.
+    T_{\mat{P}}(\vect{x}_i^s)
+    \in \operatorname{conv}\{\vect{x}_1^t,\ldots,\vect{x}_{n_t}^t\}.
 \]
 
 \paragraph{Matrix formulation.}
@@ -87,37 +85,37 @@ The barycentric mapping can be expressed in matrix form
 \cite[Section~3.3]{courtyOptimalTransportDomain2017}.
 Let
 \[
-    X_s =
+    \mat{X}_s =
     \begin{pmatrix}
-        (x_1^s)^\top \\
+        (\vect{x}_1^s)^\top \\
         \vdots \\
-        (x_{n_s}^s)^\top
+        (\vect{x}_{n_s}^s)^\top
     \end{pmatrix}
     \in \mathbb{R}^{n_s \times d},
     \qquad
-    X_t =
+    \mat{X}_t =
     \begin{pmatrix}
-        (x_1^t)^\top \\
+        (\vect{x}_1^t)^\top \\
         \vdots \\
-        (x_{n_t}^t)^\top
+        (\vect{x}_{n_t}^t)^\top
     \end{pmatrix}
     \in \mathbb{R}^{n_t \times d}
 \]
 denote the source and target data matrices, respectively,
 with each row representing a single sample.
 
-Since the $i$-th row of $\gamma X_t$ is given by
+Since the $i$-th row of $\mat{P} \mat{X}_t$ is given by
 \[
-    (\gamma X_t)_{i,:}
-    = \sum_{j=1}^{n_t}\gamma_{ij}(x_j^t)^\top,
+    (\mat{P} \mat{X}_t)_{i\cdot}
+    = \sum_{j=1}^{n_t} P_{ij}(\vect{x}_j^t)^\top,
 \]
 the barycentric projection of all source samples can be
 computed simultaneously as
 \begin{equation}
     \label{eq:barycentric-matrix}
     \boxed{
-        \widehat{X}_s
-        = \diag(a)^{-1}\gamma X_t.
+        \widehat{\mat{X}}_s
+        = \diag(\vect{a})^{-1}\mat{P} \mat{X}_t.
     }
 \end{equation}
 
@@ -126,7 +124,7 @@ Equation~\eqref{eq:barycentric-matrix} simplifies to
 \begin{equation}
     \label{eq:barycentric-matrix-uniform}
     \boxed{
-        \widehat{X}_s = n_s \gamma X_t.
+        \widehat{\mat{X}}_s = n_s \mat{P} \mat{X}_t.
     }
 \end{equation}
 
