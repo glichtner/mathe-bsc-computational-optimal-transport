@@ -5,9 +5,9 @@
 So far the domain adaption problem has been described without considering any available information about source labels. To leverage that information in the optimal transport problem, \cite{courtyOptimalTransportDomain2017} introduced a class-aware regularization scheme. The idea is that a transport plan should conserve class labels from the source domain samples in the target samples, i.e., a target sample should not receive mass from source samples with different classes.
 
 \begin{definition}{Class-aware regularized optimal transport problem}{class-aware-ot}
-Given a cost matrix $\mat{C}$, the entropic regularization function $\Omega_s$, a label class-based regularization function $\Omega_c$ and regularization strength parameters $\lambda,\eta \geq 0$, the class-aware regularized optimal transport problem is:
+Given a cost matrix $\mat{C}$, the discrete entropy $H$, a label class-based regularization function $\Omega_c$ and regularization strength parameters $\epsilon,\eta \geq 0$, the class-aware regularized optimal transport problem is:
 \[
-\min_{\gamma\in U(\vect{a},\vect{b})} \;  \frobenius{\mat{C}}{\gamma} + \lambda H(\gamma) + \eta \Omega_c(\gamma)
+\min_{\mat{P}\in U(\vect{a},\vect{b})} \;  \frobenius{\mat{C}}{\mat{P}} - \epsilon H(\mat{P}) + \eta \Omega_c(\mat{P})
 \]
 \end{definition}
 
@@ -16,48 +16,48 @@ Given a cost matrix $\mat{C}$, the entropic regularization function $\Omega_s$, 
 \subsubsection{Group-sparsity regularizer}
 
 \begin{definition}{Group-sparsity Regularizer}{group-lasso-reg}
-    Let $\mathcal{C}$ be the set of classes and let
+    Let $\mathcal{Y}$ be the set of class labels and let
     \[
         \mathcal{I}_k := \{i \in \{1,\ldots,n_s\} \mid y_i^s = k\}
     \]
     denote the index set of source samples belonging to class
-    $k \in \mathcal{C}$. Furthermore, let
+    $k \in \mathcal{Y}$. Furthermore, let
     \(
-        \gamma(\mathcal{I}_k,j) := (\gamma_{ij})_{i\in\mathcal{I}_k}
+        \mat{P}(\mathcal{I}_k,j) := (P_{ij})_{i\in\mathcal{I}_k}
     \)
-    denote the subvector of the $j$-th column of $\gamma$
+    denote the subvector of the $j$-th column of $\mat{P}$
     corresponding to source samples of class $k$.
 
     The group lasso regularizer is defined as
     \[
-        \Omega_c(\gamma)
-        := \sum_{j=1}^{n_t}\sum_{k\in\mathcal{C}}
-        \|\gamma(\mathcal{I}_k,j)\|_2
-        = \sum_{j=1}^{n_t}\sum_{k\in\mathcal{C}}
-        \sqrt{\sum_{i\in\mathcal{I}_k}\gamma_{ij}^2}.
+        \Omega_c(\mat{P})
+        := \sum_{j=1}^{n_t}\sum_{k\in\mathcal{Y}}
+        \|\mat{P}(\mathcal{I}_k,j)\|_2
+        = \sum_{j=1}^{n_t}\sum_{k\in\mathcal{Y}}
+        \sqrt{\sum_{i\in\mathcal{I}_k}P_{ij}^2}.
     \]
 \end{definition}
 
-The group lasso regularizer combines an $\ell_2$ norm within the classes $k\in\mathcal{C}$ with an $\ell_1$ norm across classes (in the outer sum). Therefore, \cite{courtyOptimalTransportDomain2017} calls this an $\ell_1-\ell_2$ regularizer. While the classical LASSO (least absolute shrinkage and selection operator) promotes sparsity of individual coefficients, this regularizer here promotes sparsity of entire groups of coefficients. In the context of domain adaption, the aim is for target samples to receive mass from as few different classes in the source domain as possible.
+The group lasso regularizer combines an $\ell_2$ norm within the classes $k\in\mathcal{Y}$ with an $\ell_1$ norm across classes (in the outer sum). Therefore, \cite{courtyOptimalTransportDomain2017} calls this an $\ell_1-\ell_2$ regularizer. While the classical LASSO (least absolute shrinkage and selection operator) promotes sparsity of individual coefficients, this regularizer here promotes sparsity of entire groups of coefficients. In the context of domain adaption, the aim is for target samples to receive mass from as few different classes in the source domain as possible.
 
 \begin{lemma}{Convexity of the Group Lasso Regularizer}{lem:group-lasso-convexity}
     The group lasso regularizer $\Omega_c$ is convex on $U(\vect{a},\vect{b})$.
 \end{lemma}
 
 \begin{proof}
-    Let $\gamma, \gamma' \in U(\vect{a},\vect{b})$ and $\theta \in [0,1]$.
+    Let $\mat{P}, \mat{P}' \in U(\vect{a},\vect{b})$ and $\theta \in [0,1]$.
     By the triangle inequality and the positive homogeneity
     of the Euclidean norm, we obtain
     \begin{align*}
-        &\Omega_c(\theta\gamma + (1-\theta)\gamma') \\
-        &= \sum_{j=1}^{n_t}\sum_{k\in\mathcal{C}}
-        \|\theta\gamma(\mathcal{I}_k,j)
-        + (1-\theta)\gamma'(\mathcal{I}_k,j)\|_2 \\
-        &\leq \sum_{j=1}^{n_t}\sum_{k\in\mathcal{C}}
-        \left(\theta\|\gamma(\mathcal{I}_k,j)\|_2
-        + (1-\theta)\|\gamma'(\mathcal{I}_k,j)\|_2\right) \\
-        &= \theta\Omega_c(\gamma)
-        + (1-\theta)\Omega_c(\gamma'). \qedhere
+        &\Omega_c(\theta\mat{P} + (1-\theta)\mat{P}') \\
+        &= \sum_{j=1}^{n_t}\sum_{k\in\mathcal{Y}}
+        \|\theta\mat{P}(\mathcal{I}_k,j)
+        + (1-\theta)\mat{P}'(\mathcal{I}_k,j)\|_2 \\
+        &\leq \sum_{j=1}^{n_t}\sum_{k\in\mathcal{Y}}
+        \left(\theta\|\mat{P}(\mathcal{I}_k,j)\|_2
+        + (1-\theta)\|\mat{P}'(\mathcal{I}_k,j)\|_2\right) \\
+        &= \theta\Omega_c(\mat{P})
+        + (1-\theta)\Omega_c(\mat{P}'). \qedhere
     \end{align*}
 \end{proof}
 \todo{check}
@@ -66,9 +66,9 @@ The group lasso regularizer combines an $\ell_2$ norm within the classes $k\in\m
 The second class-based regularizer introduced by \cite{courtyOptimalTransportDomain2017} aims at preserving the local neighborhood structure of the source domain, i.e., samples that are similar in the source domain  should be close to each other in the target domain.
 
 \begin{definition}{Laplacian regularizer}{laplacian-regularizer}
-    Let $\mat{S} \in \mathbb{R}_{\geq 0}^{n_s \times n_s}$ be a symmetric matrix encoding the pairwise similarity between source samples, and let $T_\gamma$ denote the barycentric projection associated with the transport plan $\gamma$. The Laplacian regularizer is defined as
+    Let $\mat{S} \in \mathbb{R}_{\geq 0}^{n_s \times n_s}$ be a symmetric matrix encoding the pairwise similarity between source samples, and let $T_{\mat{P}}$ denote the barycentric projection associated with the transport plan $\mat{P}$. The Laplacian regularizer is defined as
     \[
-    \Omega_c(\gamma) := \frac{1}{2n_s^2}\sum_{i,j=1}^{n_s} S_{ij} \| T_\gamma(\vect{x}_i^s) - T_\gamma(\vect{x}_j^s)\|_2^2
+    \Omega_c(\mat{P}) := \frac{1}{2n_s^2}\sum_{i,j=1}^{n_s} S_{ij} \| T_{\mat{P}}(\vect{x}_i^s) - T_{\mat{P}}(\vect{x}_j^s)\|_2^2
     \]
 \end{definition}
 
@@ -92,7 +92,7 @@ Consider a single summand of the Laplacian regularizer.
 \[
     \underbrace{S_{ij}}_{\substack{\text{Similarity}\\\text{before transport}}}
     \quad\cdot\quad
-    \underbrace{\|T_\gamma(\vect{x}_i^s)-T_\gamma(\vect{x}_j^s)\|_2^2}
+    \underbrace{\|T_{\mat{P}}(\vect{x}_i^s)-T_{\mat{P}}(\vect{x}_j^s)\|_2^2}
     _{\substack{\text{Squared distance}\\\text{after transport}}}
 \]
 Consequently, large distances between transported samples
@@ -112,7 +112,7 @@ The degree of a node $i$ is the sum of the weights of all edges incident to it: 
 \begin{proposition}{Matrix representation of the Laplacian regularizer}{laplacian-regularizer-matrix-representation}
     Let $\mat{X}_t \in \mathbb{R}^{n_t\times d}$ denote the matrix of target samples with rows $(\vect{x}_j^t)^\top$. If the source sample weights are uniform, i.e. $a_i = \frac{1}{n_s}$, the Laplacian regularizer can be written as
     \[
-    \Omega_c(\gamma) = \tr(\mat{X}_t^\top \gamma^\top \mat{L} \gamma \mat{X}_t)
+    \Omega_c(\mat{P}) = \tr(\mat{X}_t^\top \mat{P}^\top \mat{L} \mat{P} \mat{X}_t)
     \]
 \end{proposition}
 \begin{proof}
@@ -142,22 +142,22 @@ Since the source sample weights are uniform, the matrix
 representation of the barycentric projection is given by
 \[
     \widehat{\mat{X}}_s
-    = \diag(\vect{a})^{-1}\gamma\mat{X}_t
-    = n_s\gamma\mat{X}_t.
+    = \diag(\vect{a})^{-1}\mat{P}\mat{X}_t
+    = n_s\mat{P}\mat{X}_t.
 \]
 Setting $\mat{Z} = \widehat{\mat{X}}_s$, we obtain
 \begin{align*}
-    \Omega_c(\gamma)
+    \Omega_c(\mat{P})
     &= \frac{1}{2n_s^2}\sum_{i,j=1}^{n_s}
-       S_{ij}\|T_\gamma(\vect{x}_i^s)-T_\gamma(\vect{x}_j^s)\|_2^2 \\
+       S_{ij}\|T_{\mat{P}}(\vect{x}_i^s)-T_{\mat{P}}(\vect{x}_j^s)\|_2^2 \\
     &= \frac{1}{n_s^2}
        \tr(\widehat{\mat{X}}_s^\top \mat{L}
        \widehat{\mat{X}}_s) \\
     &= \frac{1}{n_s^2}
-       \tr((n_s\gamma\mat{X}_t)^\top \mat{L}
-       (n_s\gamma\mat{X}_t)) \\
-    &= \tr(\mat{X}_t^\top \gamma^\top \mat{L}
-       \gamma \mat{X}_t). \qedhere
+       \tr((n_s\mat{P}\mat{X}_t)^\top \mat{L}
+       (n_s\mat{P}\mat{X}_t)) \\
+    &= \tr(\mat{X}_t^\top \mat{P}^\top \mat{L}
+       \mat{P} \mat{X}_t). \qedhere
 \end{align*}
 \todo{ist hier alles definiert? können wir konsistenter sein?}
 
@@ -168,28 +168,28 @@ Setting $\mat{Z} = \widehat{\mat{X}}_s$, we obtain
 \end{lemma}
 
 \begin{proof}
-    Let $\gamma,\gamma' \in U(\vect{a},\vect{b})$, $\theta \in [0,1]$ and
-    $\gamma_\theta := \theta\gamma + (1-\theta)\gamma'$. Since $U(\vect{a},\vect{b})$ is convex, $\gamma_\theta \in U(\vect{a},\vect{b})$.
+    Let $\mat{P},\mat{P}' \in U(\vect{a},\vect{b})$, $\theta \in [0,1]$ and
+    $\mat{P}(\theta) := \theta\mat{P} + (1-\theta)\mat{P}'$. Since $U(\vect{a},\vect{b})$ is convex, $\mat{P}(\theta) \in U(\vect{a},\vect{b})$.
    
     For ease of notation, define
     \[
-        \vect{v}_{ij}(\gamma)
-        := T_\gamma(\vect{x}_i^s) - T_\gamma(\vect{x}_j^s).
+        \vect{v}_{ij}(\mat{P})
+        := T_{\mat{P}}(\vect{x}_i^s) - T_{\mat{P}}(\vect{x}_j^s).
     \]
-    Since the barycentric projection is linear in $\gamma$
+    Since the barycentric projection is linear in $\mat{P}$
     for fixed positive source weights, so is $\vect{v}_{ij}$.
     By the convexity of the squared Euclidean norm and the
     non-negativity of $S_{ij}$, we obtain
     \begin{align*}
-        \Omega_c(\gamma_\theta)
-        &= \frac{1}{2n_s^2}\sum_{i,j=1}^{n_s} S_{ij} \|\vect{v}_{ij}(\gamma_\theta)\|_2^2 \\
-        &= \frac{1}{2n_s^2}\sum_{i,j=1}^{n_s} S_{ij} \|\theta\vect{v}_{ij}(\gamma)
-        + (1-\theta)\vect{v}_{ij}(\gamma')\|_2^2 \tag{linearity of $\vect{v}_{ij}$}\\
+        \Omega_c(\mat{P}(\theta))
+        &= \frac{1}{2n_s^2}\sum_{i,j=1}^{n_s} S_{ij} \|\vect{v}_{ij}(\mat{P}(\theta))\|_2^2 \\
+        &= \frac{1}{2n_s^2}\sum_{i,j=1}^{n_s} S_{ij} \|\theta\vect{v}_{ij}(\mat{P})
+        + (1-\theta)\vect{v}_{ij}(\mat{P}')\|_2^2 \tag{linearity of $\vect{v}_{ij}$}\\
         &\leq \frac{1}{2n_s^2}\sum_{i,j=1}^{n_s} S_{ij}
-        \left(\theta\|\vect{v}_{ij}(\gamma)\|_2^2
-        + (1-\theta)\|\vect{v}_{ij}(\gamma')\|_2^2\right) \tag{convexity of $\|\cdot\|_2^2$}\\
-        &= \theta\Omega_c(\gamma)
-        + (1-\theta)\Omega_c(\gamma'). \qedhere
+        \left(\theta\|\vect{v}_{ij}(\mat{P})\|_2^2
+        + (1-\theta)\|\vect{v}_{ij}(\mat{P}')\|_2^2\right) \tag{convexity of $\|\cdot\|_2^2$}\\
+        &= \theta\Omega_c(\mat{P})
+        + (1-\theta)\Omega_c(\mat{P}'). \qedhere
     \end{align*}
 \end{proof}
 
@@ -216,8 +216,8 @@ cost matrix $\mat{M} \in [0,+\infty]^{n_s \times n_t}$ by
 
 The corresponding regularization term is given by
 \[
-    \Omega_{\mathrm{semi}}(\gamma)
-    := \frobenius{\mat{M}}{\gamma},
+    \Omega_{\mathrm{semi}}(\mat{P})
+    := \frobenius{\mat{M}}{\mat{P}},
 \]
 with the convention that $0\cdot\infty=0$.
 
@@ -226,7 +226,7 @@ replacing the original cost matrix $\mat{C}$ by
 $\mat{C}+\mat{M}$. Alternatively, the same restriction can
 be expressed through the additional constraints
 \[
-    \gamma_{ij}=0
+    P_{ij}=0
     \qquad \text{if } j\in\mathcal{J}_t
     \text{ and } y_i^s\neq y_j^t.
 \]

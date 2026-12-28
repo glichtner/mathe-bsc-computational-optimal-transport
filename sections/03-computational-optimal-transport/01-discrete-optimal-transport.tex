@@ -5,9 +5,9 @@
 \subsubsection{Discrete Monge Problem}
 
 \begin{definition}{Discrete Measure}{discrete-measure}
-A finite, positive measure $\mu \in \mathcal{M}(X)$ is called discrite if it can be represented by 
+A finite, positive measure $\mu \in \mathcal{M}(\mathcal{X})$ is called discrite if it can be represented by 
 $$\mu = \sum_{i\in I} a_i \delta_{x_i}$$
-where $I$: countable index set, $a_i$ > 0: weights, $x_i \in X $: pairwise distinct points
+where $I$: countable index set, $a_i$ > 0: weights, $x_i \in \mathcal{X}$: pairwise distinct points
 
 If $\sum_i a_i = 1$, $\mu$ is a discrete probability measure.
 \end{definition}
@@ -16,14 +16,14 @@ In the following, we consider two discrete probability measures
 $$
 \mu = \sum_{i=1}^n a_i \delta_{x_i}, \; \nu=\sum_{j=1}^m b_j \delta_{y_j}
 $$ with corresponding probability vectors $\vect{a}, \vect{b}$.
-for two sets of points $X:=\{x_1, \ldots, x_n\}$, $Y:=\{y_1, \ldots, y_m\}$.
+for two sets of points $X:=\{x_1, \ldots, x_n\} \subset \mathcal{X}$, $Y:=\{y_1, \ldots, y_m\} \subset \mathcal{Y}$.
 
 % -- definition push-forward measure 
 \todo{move to chapter 2?}
 \begin{definition}{Push-forward measure and push-forward operator}{push-forward}
-For a continuous map $T: \mathcal{X} \to \mathcal{Y}$ and two measures $\mu \in\mathcal{M(X)}, \nu \in \mathcal{M(Y)}$, the push-forward measure $T_\#\mu$ is defined as:
+For a continuous map $T: \mathcal{X} \to \mathcal{Y}$ and two measures $\mu \in\mathcal{M}(\mathcal{X}), \nu \in \mathcal{M}(\mathcal{Y})$, the push-forward measure $T_\#\mu$ is defined as:
 $$
-(T_\#\mu)(B) := \mu(T^{-1}(B)) \quad \forall B \in \mathcal{Y}
+(T_\#\mu)(B) := \mu(T^{-1}(B)) \quad \forall B \in \mathcal{B}(\mathcal{Y})
 $$
 
 Discrete it's simply
@@ -59,9 +59,6 @@ is equivalent to
 \]
 
 
-\todo{Räume, Elemente aus Räumen konsistent benenennen}
-
-
 \todo{define discrete measures, $\delta$}
 
 
@@ -92,7 +89,7 @@ $U(\vect{a},\vect{b})$ is non-empty, convex and compact.
     Let $\mat{P}:=\vect{a} \vect{b}^\top \in \mathbb{R}^{n \times m}$. Then $\mat{P} \vect{1}_m = \vect{a}$, $\mat{P}^\top \vect{1}_n = \vect{b}$ and  $\mat{P} \geq 0$ because $\vect{a},\vect{b}\geq 0$. Hence, $\mat{P} \in U(\vect{a},\vect{b})$.
 
     \item \textbf{Convex:}
-    Let $\mat{P}, \mat{Q} \in U(\vect{a},\vect{b})$. Then for all $\lambda \in [0,1]$, $(\lambda \mat{P} + (1-\lambda)\mat{Q})\vect{1}_m = \lambda \mat{P}\vect{1}_m + (1-\lambda)\mat{Q}\vect{1}_m = \lambda \vect{a} + (1-\lambda) \vect{a} = \vect{a}$ and likewise for $(\lambda \mat{P} + (1-\lambda)\mat{Q})^\top\vect{1}_n$, and $(\lambda \mat{P} + (1-\lambda)\mat{Q}) \geq 0$.
+    Let $\mat{P}, \mat{Q} \in U(\vect{a},\vect{b})$. Then for all $\theta \in [0,1]$, $(\theta \mat{P} + (1-\theta)\mat{Q})\vect{1}_m = \theta \mat{P}\vect{1}_m + (1-\theta)\mat{Q}\vect{1}_m = \theta \vect{a} + (1-\theta) \vect{a} = \vect{a}$ and likewise for $(\theta \mat{P} + (1-\theta)\mat{Q})^\top\vect{1}_n$, and $(\theta \mat{P} + (1-\theta)\mat{Q}) \geq 0$.
 
     \item \textbf{Compactness:}
     The set \(U(\vect{a},\vect{b})\) is closed, since each equality and nonnegativity constraint defines the preimage of a closed set under a continuous linear mapping, and intersections of closed sets are closed. \todo{ausführlicher?}

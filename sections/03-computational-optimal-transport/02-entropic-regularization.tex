@@ -31,9 +31,9 @@ Let $\epsilon > 0$, $\mat{C} \in \mathbb{R}^{n \times m}$,
 and let $\vect{a}$ and $\vect{b}$ be probability vectors with strictly positive entries.
 
 
-The entropically regularized Kantorovich problem \eqref{eq:entr-regularized-kantorovich} has a unique solution with strictly positive entries of the form
+The entropically regularized Kantorovich problem \eqref{eq:entr-regularized-kantorovich} has a unique solution $\mat{P}_\epsilon^*$ with strictly positive entries of the form
 \begin{equation}
-    P_{ij} = u_i \exp{\left ( -\frac{C_{ij}}{\epsilon} \right )} v_j \quad \forall i \in \{1,\ldots,n\}, j \in \{1,\ldots,m\}
+    (\mat{P}_\epsilon^*)_{ij} = u_i \exp{\left ( -\frac{C_{ij}}{\epsilon} \right )} v_j \quad \forall i \in \{1,\ldots,n\}, j \in \{1,\ldots,m\}
     \label{eq:entropic-regularization-form}
 \end{equation}
 with some scaling variables $\vect{u} \in \mathbb{R}_{>0}^n, \vect{v} \in \mathbb{R}_{>0}^m$.
@@ -47,39 +47,39 @@ with some scaling variables $\vect{u} \in \mathbb{R}_{>0}^n, \vect{v} \in \mathb
     \item \textbf{Uniqueness of solution:} $h: [0,\infty) \to \mathbb{R}, h: x \mapsto x(\log(x) -1)$ is a strictly convex function, because $\forall x>0: h'(x) = \log x$ and $h''(x) = \frac{1}{x} >0$. Therefore, $-H(\mat{P}) = \sum_{i,j} h(P_{ij})$ is strictly convex. As $\mat{P}\mapsto \frobenius{\mat{C}}{\mat{P}}$ is linear and $\epsilon > 0$, $F_\epsilon$ is also strictly convex.
    A strictly convex function on a convex set has at most one minimizer. As we know that $U(\vect{a},\vect{b})$ is convex and contains a solution of \eqref{eq:entr-regularized-kantorovich}, this solution is unique. \todo{x=0?}
 
-    \item\textbf{Strict positivity:} Let $\mat{P}^* \in \mathbb{R}^{n\times m}$ be a minimizer of \eqref{eq:entr-regularized-kantorovich} with at least one zero entry. We know that $\mat{Q}:=\vect{a} \vect{b}^\top$ is also in $U(\vect{a},\vect{b})$, and $U(\vect{a},\vect{b})$ is convex, hence $\mat{P}(\lambda) := (1-\lambda) \cdot \mat{P}^* + (\lambda) \mat{Q} \in U(\vect{a},\vect{b}) \; \forall \lambda \in [0,1]$. 
+    \item\textbf{Strict positivity:} Let $\mat{P}_\epsilon^* \in \mathbb{R}^{n\times m}$ be a minimizer of \eqref{eq:entr-regularized-kantorovich} with at least one zero entry. We know that $\mat{Q}:=\vect{a} \vect{b}^\top$ is also in $U(\vect{a},\vect{b})$, and $U(\vect{a},\vect{b})$ is convex, hence $\mat{P}(\theta) := (1-\theta) \cdot \mat{P}_\epsilon^* + \theta \mat{Q} \in U(\vect{a},\vect{b}) \; \forall \theta \in [0,1]$. 
     Now, 
     \begin{align*}
-    \lim_{\lambda \to 0^+} \frac{d}{d\lambda } F_\epsilon(\mat{P}(\lambda ))
-    &= \lim_{\lambda \to 0^+} \frac{d}{d\lambda}
-        \left(\frobenius{\mat{C}}{\mat{P}(\lambda )} - \epsilon H(\mat{P}(\lambda ))\right) \\
-    &= \lim_{\lambda \to 0^+}
+    \lim_{\theta \to 0^+} \frac{\mathrm{d}}{\mathrm{d}\theta} F_\epsilon(\mat{P}(\theta))
+    &= \lim_{\theta \to 0^+} \frac{\mathrm{d}}{\mathrm{d}\theta}
+        \left(\frobenius{\mat{C}}{\mat{P}(\theta)} - \epsilon H(\mat{P}(\theta))\right) \\
+    &= \lim_{\theta \to 0^+}
         \left(
-            \underbrace{\frac{d}{d\lambda }\frobenius{\mat{C}}{\mat{P}(\lambda )}}
-            _{=\frobenius{\mat{C}}{\mat{Q}-\mat{P}^*} \in \mathbb{R}}
+            \underbrace{\frac{\mathrm{d}}{\mathrm{d}\theta}\frobenius{\mat{C}}{\mat{P}(\theta)}}
+            _{=\frobenius{\mat{C}}{\mat{Q}-\mat{P}_\epsilon^*} \in \mathbb{R}}
             + \epsilon \sum_{i=1}^n \sum_{j=1}^m
-            \frac{d}{d\lambda}
+            \frac{\mathrm{d}}{\mathrm{d}\theta}
             \underbrace{
-                P_{ij}(\lambda )\left(\log(P_{ij}(\lambda ))-1\right)
-            }_{=:h(P_{ij}(\lambda))}
+                P_{ij}(\theta)\left(\log(P_{ij}(\theta))-1\right)
+            }_{=:h(P_{ij}(\theta))}
         \right) \\
     &= -\infty.
     \end{align*}
 
     The last equality follows from the chain rule,
     \[
-        \frac{d}{d\lambda} h(P_{ij}(\lambda))
-        = (Q_{ij}-P^*_{ij})\log(P_{ij}(\lambda)),
+        \frac{\mathrm{d}}{\mathrm{d}\theta} h(P_{ij}(\theta))
+        = (Q_{ij}-(\mat{P}_\epsilon^*)_{ij})\log(P_{ij}(\theta)),
     \]
-    which converges to $-\infty$ as $\lambda \to 0^+$
-    for each entry with $P^*_{ij}=0$, and to a finite
-    value for all other entries. It follows that $F_\epsilon(\mat{P}(\lambda)) < F_\epsilon(\mat{P}^*)$ for sufficiently small $\lambda$, which contradicts the minimality of $F_\epsilon(\mat{P}^*)$. Hence, all entries of $\mat{P}^*$ strictly positive.
+    which converges to $-\infty$ as $\theta \to 0^+$
+    for each entry with $(\mat{P}_\epsilon^*)_{ij}=0$, and to a finite
+    value for all other entries. It follows that $F_\epsilon(\mat{P}(\theta)) < F_\epsilon(\mat{P}_\epsilon^*)$ for sufficiently small $\theta$, which contradicts the minimality of $F_\epsilon(\mat{P}_\epsilon^*)$. Hence, all entries of $\mat{P}_\epsilon^*$ strictly positive.
 
     \item\textbf{Characterization of the solution:} We're minimizing the target function $F_\epsilon(\mat{P})$ under the constraint that $\mat{P}\in U(\vect{a},\vect{b})$, i.e. $\mat{P}$ must satisfy $\mat{P}\vect{1}_m=\vect{a}$ (row constraints), $\mat{P}^\top \vect{1}_n = \vect{b}$ (column constraints) and $P_{ij} \geq 0$. The latter is fulfilled because the optimal solution has strictly positive entries. Therefore, we can establish the Lagrange function for two Lagrange multipliers $\vect{f} \in \mathbb{R}^n$ and $\vect{g} \in \mathbb{R}^m$ for the row and column constraints, respectively. The Lagrangian is then
     $$
     \mathcal L(\mat{P},\vect{f},\vect{g}) = F_\epsilon(\mat{P}) - \langle \vect{f},\mat{P}\vect{1}_m-\vect{a}\rangle - \langle \vect{g},\mat{P}^\top\vect{1}_n-\vect{b}\rangle.
     $$
-    By the Lagrange multiplier theorem, $\nabla_{\mat{P}}\mathcal L(\mat{P}^*,\vect{f},\vect{g})=0$ for the optimal solution, so the partial derivative of $\mathcal{L}$ w.r.t. each $P_{ij}$ must vanish.
+    By the Lagrange multiplier theorem, $\nabla_{\mat{P}}\mathcal L(\mat{P}_\epsilon^*,\vect{f},\vect{g})=0$ for the optimal solution, so the partial derivative of $\mathcal{L}$ w.r.t. each $P_{ij}$ must vanish.
 
 \begin{itemize}
     \item \textbf{Transport cost:}
@@ -118,9 +118,9 @@ with some scaling variables $\vect{u} \in \mathbb{R}_{>0}^n, \vect{v} \in \mathb
     It follows that 
 \[
 \begin{aligned}
-    &\phantom{\implies}\quad C_{ij}+\epsilon\log(P^*_{ij})-f_i-g_j = 0 \\[6pt]
-    &\implies\quad \log(P^*_{ij}) = \frac{f_i+g_j-C_{ij}}{\epsilon} \\[6pt]
-    &\implies\quad P^*_{ij} = \exp\left(\frac{f_i}{\epsilon}\right)
+    &\phantom{\implies}\quad C_{ij}+\epsilon\log (\mat{P}_\epsilon^*)_{ij}-f_i-g_j = 0 \\[6pt]
+    &\implies\quad \log (\mat{P}_\epsilon^*)_{ij} = \frac{f_i+g_j-C_{ij}}{\epsilon} \\[6pt]
+    &\implies\quad (\mat{P}_\epsilon^*)_{ij} = \exp\left(\frac{f_i}{\epsilon}\right)
     \exp\left(-\frac{C_{ij}}{\epsilon}\right)
     \exp\left(\frac{g_j}{\epsilon}\right).
 \end{aligned}
@@ -155,35 +155,35 @@ We begin by defining the Kullback-Leibler (KL) divergence and the Gibbs kernel:
 
 \begin{definition}{Gibbs Kernel}{gibbs-kernel}
 \[
-K_{ij}:=\exp\left(-\frac{C_{ij}}{\epsilon}\right)
+(\mat{K}_\epsilon)_{ij}:=\exp\left(-\frac{C_{ij}}{\epsilon}\right)
 \]
 \end{definition}
 
 The optimal solution of the entropically regularized Kantorovich problem can now be interpreted as the transport plan that minimizes the KL-divergence to the Gibbs kernel.
 
 \begin{proposition}{KL projection of the Gibbs kernel}{kl-projection-gibbs}
-The unique, optimal solution $\mat{P}^*$ of the entropically regularized Kantorovich problem can also be written as the Kullback-Leibler projections of the Gibbs Kernel K onto $U(\vect{a},\vect{b})$
+The unique, optimal solution $\mat{P}_\epsilon^*$ of the entropically regularized Kantorovich problem can also be written as the Kullback-Leibler projections of the Gibbs Kernel $\mat{K}_\epsilon$ onto $U(\vect{a},\vect{b})$
 \[
-\mat{P}^*=
-\operatorname{Proj}_{U(\vect{a},\vect{b})}^{\KL}(\mat{K})
+\mat{P}_\epsilon^*=
+\operatorname{Proj}_{U(\vect{a},\vect{b})}^{\KL}(\mat{K}_\epsilon)
 :=
-\argmin_{\mat{P}\in U(\vect{a},\vect{b})} \KL(\mat{P}\mid \mat{K})
+\argmin_{\mat{P}\in U(\vect{a},\vect{b})} \KL(\mat{P}\mid \mat{K}_\epsilon)
 \]
 \end{proposition}
 \begin{proof}
     $$
     \begin{aligned}
-     \KL(\mat{P}\mid \mat{K}) 
-    &= \sum_{i=1}^n \sum_{j=1}^m \left (P_{ij} \log \left ( \frac{P_{ij}}{K_{ij}} \right ) - P_{ij} + K_{ij} \right )\\
-    &= \sum_{i=1}^n \sum_{j=1}^m \left (P_{ij} \log P_{ij} - P_{ij} \log K_{ij} - P_{ij} + K_{ij} \right ) \\
-    &= \sum_{i=1}^n \sum_{j=1}^m \left (P_{ij} (\log P_{ij} -1 ) + \frac{1}{\epsilon} P_{ij} C_{ij}  + K_{ij}  \right )\\
-    &= -H(\mat{P}) + \frac{1}{\epsilon} \frobenius{\mat{C}}{\mat{P}} + \sum_{i=1}^n  \sum_{j=1}^m K_{ij} \\
-    &=\frac{1}{\epsilon} \left ( \frobenius{\mat{C}}{\mat{P}} -\epsilon H(\mat{P}) \right ) + \sum_{i=1}^n  \sum_{j=1}^m K_{ij} \\
+     \KL(\mat{P}\mid \mat{K}_\epsilon) 
+    &= \sum_{i=1}^n \sum_{j=1}^m \left (P_{ij} \log \left ( \frac{P_{ij}}{(\mat{K}_\epsilon)_{ij}} \right ) - P_{ij} + (\mat{K}_\epsilon)_{ij} \right )\\
+    &= \sum_{i=1}^n \sum_{j=1}^m \left (P_{ij} \log P_{ij} - P_{ij} \log (\mat{K}_\epsilon)_{ij} - P_{ij} + (\mat{K}_\epsilon)_{ij} \right ) \\
+    &= \sum_{i=1}^n \sum_{j=1}^m \left (P_{ij} (\log P_{ij} -1 ) + \frac{1}{\epsilon} P_{ij} C_{ij}  + (\mat{K}_\epsilon)_{ij}  \right )\\
+    &= -H(\mat{P}) + \frac{1}{\epsilon} \frobenius{\mat{C}}{\mat{P}} + \sum_{i=1}^n  \sum_{j=1}^m (\mat{K}_\epsilon)_{ij} \\
+    &=\frac{1}{\epsilon} \left ( \frobenius{\mat{C}}{\mat{P}} -\epsilon H(\mat{P}) \right ) + \sum_{i=1}^n  \sum_{j=1}^m (\mat{K}_\epsilon)_{ij} \\
     \end{aligned}
     $$
-Because $\sum_{i,j} K_{ij}$ is constant with respect to $\mat{P}$, it follows that:
+Because $\sum_{i,j} (\mat{K}_\epsilon)_{ij}$ is constant with respect to $\mat{P}$, it follows that:
 \begin{equation*}
-    \argmin_{\mat{P}\in U(\vect{a},\vect{b})}  \KL(\mat{P}\mid \mat{K}) = \argmin_{\mat{P}\in U(\vect{a},\vect{b})} F_\epsilon(\mat{P}) = \mat{P}^*
+    \argmin_{\mat{P}\in U(\vect{a},\vect{b})}  \KL(\mat{P}\mid \mat{K}_\epsilon) = \argmin_{\mat{P}\in U(\vect{a},\vect{b})} F_\epsilon(\mat{P}) = \mat{P}_\epsilon^*
     \qedhere
 \end{equation*}
 \end{proof}
@@ -193,14 +193,14 @@ Because $\sum_{i,j} K_{ij}$ is constant with respect to $\mat{P}$, it follows th
 We need to established that entropic regularization is actually a reasonable approach, i.e. that it converges to the optimal solution of the unregularized Kantorovich problem.
 
 \begin{proposition}{Convergence with $\epsilon$}{entr-regularization-convergence}
-    The optimal solution $\mat{P}^*_\epsilon$ of the entropically regularized Kantorovich problem converges to the unique maximum-entropy solution among all optimal solutions $\mat{P}^*$ of the unregularized problem as $\epsilon \to 0$.
+    The optimal solution $\mat{P}_\epsilon^*$ of the entropically regularized Kantorovich problem converges to the unique maximum-entropy solution among all optimal solutions $\mat{P}^*$ of the unregularized problem as $\epsilon \to 0$.
 \end{proposition}
 \begin{proof}
-    Let $\mat{P}^*$ be an arbitrary optimal solution of the unregularized Kantorovich problem \eqref{eq:kantorovich-problem} and $\mat{P}^*_\epsilon$ the optimal solution of the entropically regularized Kantorovich problem \eqref{eq:entr-regularized-kantorovich}. 
+    Let $\mat{P}^*$ be an arbitrary optimal solution of the unregularized Kantorovich problem \eqref{eq:kantorovich-problem} and $\mat{P}_\epsilon^*$ the optimal solution of the entropically regularized Kantorovich problem \eqref{eq:entr-regularized-kantorovich}. 
     
-    Because $\mat{P}^* \in \argmin\limits_{\mat{P}\in U(\vect{a},\vect{b})} \frobenius{\mat{C}}{\mat{P}}$ and both $\mat{P}^*, \mat{P}^*_\epsilon \in U(\vect{a},\vect{b})$ it follows that
+    Because $\mat{P}^* \in \argmin\limits_{\mat{P}\in U(\vect{a},\vect{b})} \frobenius{\mat{C}}{\mat{P}}$ and both $\mat{P}^*, \mat{P}_\epsilon^* \in U(\vect{a},\vect{b})$ it follows that
     \begin{equation}
-        \frobenius{\mat{C}}{\mat{P}^*} \leq \frobenius{\mat{C}}{\mat{P}^*_\epsilon}
+        \frobenius{\mat{C}}{\mat{P}^*} \leq \frobenius{\mat{C}}{\mat{P}_\epsilon^*}
         \label{eq:entr-kant-frobenius}
     \end{equation}
     Similarly, because $\mat{P}_\epsilon^* = \argmin\limits_{\mat{P}\in U(\vect{a},\vect{b})} F_\epsilon(\mat{P})$ it follows that
@@ -219,25 +219,25 @@ We need to established that entropic regularization is actually a reasonable app
 
     
     Now consider an arbitrary sequence $(\epsilon_\ell)_\ell$ with $\epsilon_\ell \to 0$ and $\epsilon_\ell > 0$.    
-    Let $\mat{P}^*_{\epsilon_\ell}$ be the optimal solution of the associated regularized Kantorovich problem. 
-    We need to show that  $(\mat{P}^*_{\epsilon_\ell})_{\ell\in\mathbb{N}}$ converges to a unique optimal solution of the unregularized Kantorovich problem independent of the choice of $(\epsilon_\ell)_\ell$.
+    Let $\mat{P}_{\epsilon_\ell}^*$ be the optimal solution of the associated regularized Kantorovich problem. 
+    We need to show that  $(\mat{P}_{\epsilon_\ell}^*)_{\ell\in\mathbb{N}}$ converges to a unique optimal solution of the unregularized Kantorovich problem independent of the choice of $(\epsilon_\ell)_\ell$.
 
 
-    We know that $\mat{P}^*_{\epsilon_\ell} \in U(\vect{a},\vect{b})$ for all $\ell\in\mathbb{N}$ and because $U(\vect{a},\vect{b})$ is compact, it follows that there exists a convergent subsequence $\mat{P}^*_{\epsilon_{\ell_k}} \xrightarrow{k\to\infty} \bar{\mat{P}} \in U(\vect{a},\vect{b})$. We need to show that $\bar{\mat{P}}$ is an optimal solution of the unregularized problem.    
+    We know that $\mat{P}_{\epsilon_\ell}^* \in U(\vect{a},\vect{b})$ for all $\ell\in\mathbb{N}$ and because $U(\vect{a},\vect{b})$ is compact, it follows that there exists a convergent subsequence $\mat{P}_{\epsilon_{\ell_k}}^* \xrightarrow{k\to\infty} \bar{\mat{P}} \in U(\vect{a},\vect{b})$. We need to show that $\bar{\mat{P}}$ is an optimal solution of the unregularized problem.    
     Because $H$ is a continuous function and $U(\vect{a},\vect{b})$ is compact, $H$ is bounded on $U(\vect{a},\vect{b})$, which means that the right side of \eqref{eq:entr-kant-convergence-sandwich} goes to 0 as $\epsilon \to 0$. 
     By the sandwich theorem and the continuity of the Frobenius inner product, it follows that $\frobenius{\mat{C}}{\bar{\mat{P}}}=\frobenius{\mat{C}}{\mat{P}^*}$,  i.e. $\bar{\mat{P}}$ is an optimal solution of the unregularized problem.
 
 
-    Next we need to show that $(\mat{P}^*_{\epsilon_\ell})$ converges as a whole. From \eqref{eq:entr-kant-convergence-sandwich} it follows that $H(\mat{P}_\epsilon^*) \geq H(\mat{P}^*)$ (because $\epsilon > 0 $ and the right-hand side needs to be non-negative), and by passing to the limit, $H(\bar{\mat{P}}) \geq H(\mat{P}^*)$. This means that $\bar{\mat{P}}$ is a solution with maximum entropy among the optimal solutions of the unregularized problem.
+    Next we need to show that $(\mat{P}_{\epsilon_\ell}^*)$ converges as a whole. From \eqref{eq:entr-kant-convergence-sandwich} it follows that $H(\mat{P}_\epsilon^*) \geq H(\mat{P}^*)$ (because $\epsilon > 0 $ and the right-hand side needs to be non-negative), and by passing to the limit, $H(\bar{\mat{P}}) \geq H(\mat{P}^*)$. This means that $\bar{\mat{P}}$ is a solution with maximum entropy among the optimal solutions of the unregularized problem.
     
     The set of optimal solutions of the unregularized
     problem is convex: For any two optimal solutions
-    $\mat{P}_1,\mat{P}_2$ and $\lambda\in[0,1]$, their convex
+    $\mat{P}_1,\mat{P}_2$ and $\theta \in[0,1]$, their convex
     combination belongs to $U(\vect{a},\vect{b})$ and satisfies
     \begin{align*}
-        \frobenius{\mat{C}}{\lambda \mat{P}_1+(1-\lambda)\mat{P}_2}
-        &= \lambda\frobenius{\mat{C}}{\mat{P}_1}
-        +(1-\lambda)\frobenius{\mat{C}}{\mat{P}_2}\\
+        \frobenius{\mat{C}}{\theta \mat{P}_1+(1-\theta)\mat{P}_2}
+        &= \theta\frobenius{\mat{C}}{\mat{P}_1}
+        +(1-\theta)\frobenius{\mat{C}}{\mat{P}_2}\\
         &= L_{\mat{C}}(\vect{a},\vect{b}).
     \end{align*}
 
@@ -247,17 +247,17 @@ Since $H$ is strictly concave (because $-H$ is strictly convex), it follows that
 maximum-entropy solution $\bar{\mat{P}}$ is unique.
 As the same argument applies to every convergent
 subsequence, all convergent subsequences of
-$(\mat{P}^*_{\epsilon_\ell})$ have the same limit.
+$(\mat{P}_{\epsilon_\ell}^*)$ have the same limit.
 By compactness of $U(\vect{a},\vect{b})$, it follows that
 \[
-    \mat{P}^*_{\epsilon_\ell} \xrightarrow{\ell\to\infty} \bar{\mat{P}}.
+    \mat{P}_{\epsilon_\ell}^* \xrightarrow{\ell\to\infty} \bar{\mat{P}}.
 \]
     
     Since $(\epsilon_\ell)_{\ell\in\mathbb{N}}$ was chosen
     arbitrarily and $\bar{\mat{P}}$ is independent of this
     choice, we conclude that
     \begin{equation*}
-        \mat{P}^*_\epsilon \xrightarrow{\epsilon\to0^+} \bar{\mat{P}}.
+        \mat{P}_\epsilon^* \xrightarrow{\epsilon\to0^+} \bar{\mat{P}}.
         \qedhere
     \end{equation*}
     

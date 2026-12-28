@@ -122,5 +122,83 @@
       = \log\max_{i,j}\frac{u_i v_j}{u_j v_i}$,
       for strictly positive vectors. \\
 
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{Measures}} \\[4pt]
+
+    $\mathcal{X}$, $\mathcal{Y}$
+    & Source and target space. In \cref{sec:domain-adaptation},
+      $\mathcal{X}$ is the feature space of both domains and
+      $\mathcal{Y}$ the set of class labels. \\
+
+    $\mathcal{B}(\mathcal{X})$
+    & Borel $\sigma$-algebra on $\mathcal{X}$. \\
+
+    $\mathcal{M}(\mathcal{X})$, $\mathcal{P}(\mathcal{X})$
+    & Finite, positive measures and probability measures
+      on $\mathcal{X}$. \\
+
+    $\delta_x$
+    & Dirac measure at $x$. \\
+
+    $T_\#\mu$
+    & Push-forward measure of $\mu$ under $T$. \\
+
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{Optimal transport}} \\[4pt]
+
+    $\mat{C}$
+    & Cost matrix. \\
+
+    $\vect{a}$, $\vect{b}$
+    & Marginal vectors of the source and target measure. \\
+
+    $U(\vect{a},\vect{b})$
+    & Set of admissible transport plans. \\
+
+    $\mat{P}$, $\mat{P}^*$
+    & Transport plan (coupling matrix) and optimal transport
+      plan of the respective problem. \\
+
+    $\mat{P}_\epsilon^*$
+    & Optimal transport plan of the entropically regularized
+      problem. \\
+
+    $H(\mat{P})$
+    & Discrete entropy of $\mat{P}$. \\
+
+    $\epsilon$, $\eta$
+    & Regularization parameters of the entropic and the
+      class-based regularization. \\
+
+    $\mat{K}_\epsilon$
+    & Gibbs kernel. \\
+
+    $\vect{u}$, $\vect{v}$
+    & Scaling vectors. \\
+
+    $\vect{f}$, $\vect{g}$
+    & Lagrange multipliers of the marginal constraints. \\
+
+    \midrule
+    \multicolumn{2}{@{}l}{\textit{Domain adaptation}} \\[4pt]
+
+    $s$, $t$
+    & Source and target domain, written as a subscript
+      ($n_s$, $\mu_s$, $\mat{X}_s$) or, for individual samples,
+      as a superscript ($\vect{x}_i^s$, $y_i^s$). \\
+
+    $\vect{x}_i^s$, $\vect{x}_j^t$
+    & Source and target samples in $\mathbb{R}^d$. \\
+
+    $y_i^s$, $y_j^t$
+    & Class labels of the source and target samples. \\
+
+    $T_{\mat{P}}$
+    & Barycentric projection associated with the transport
+      plan $\mat{P}$. \\
+
+    $\Omega_c$
+    & Class-based regularization function. \\
+
     \bottomrule
 \end{longtable}

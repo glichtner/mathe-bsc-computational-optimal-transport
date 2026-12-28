@@ -6,57 +6,57 @@
 The goal of domain adaptation is to recover the transformation between the source and target samples. Following \cite[Section~3.4]{courtyOptimalTransportDomain2017} we here discuss the (rather simple) case of an affine transformation, which can be recovered exactly using the discussed methods:
 
 \begin{theorem}{Exact recovery of affine transformation}{exact-recovery-affine}
-    Let $\mu_s := \sum_{i=1}^{n} p_i^s \delta_{\vect{x}_i^s}$ and $\mu_t := \sum_{i=1}^{n} p_i^t \delta_{\vect{x}_i^t}$ be the discrete distributions of the $n$ source and the $n$ target samples. 
+    Let $\mu_s := \sum_{i=1}^{n} a_i \delta_{\vect{x}_i^s}$ and $\mu_t := \sum_{i=1}^{n} b_i \delta_{\vect{x}_i^t}$ be the discrete distributions of the $n$ source and the $n$ target samples. 
     Under the following conditions:
     \begin{enumerate}
         \item All source samples are distinct: $\vect{x}_i^s \neq \vect{x}_j^s \quad\forall\; i \neq j$
-        \item Equal weights: $p_i^s = p_i^t = \frac{1}{n}\quad \forall 1\leq i,j \leq n$
-        \item Target samples are an affine transformation of the source samples: $\vect{x}_i^t = \mat{A}\vect{x}_i^s+\vect{b}$ with $\vect{b} \in \mathbb{R}^d$ and $\mat{A}$ is a strictly positive definite matrix.
+        \item Equal weights: $a_i = b_j = \frac{1}{n}\quad \forall i,j \in \{1,\ldots,n\}$
+        \item Target samples are an affine transformation of the source samples: $\vect{x}_i^t = T(\vect{x}_i^s) := \mat{A}\vect{x}_i^s+\vect{r}$ with $\vect{r} \in \mathbb{R}^d$ and $\mat{A}$ is a strictly positive definite matrix.
         \item Cost function is $c(\vect{x}, \vect{x}') := \| \vect{x}-\vect{x}' \|_2^2$
     \end{enumerate}
-    Then the solution of the optimal transport problem is $$\gamma_0 = \frac{1}{n} \mat{I}_n$$ and the barycentric projection reconstructs the transport function $T_0$ such that $T_0(\vect{x}_i^s) = \mat{A}\vect{x}_i^s + \vect{b} = \vect{x}_i^t$.
+    Then the solution of the optimal transport problem is $$\mat{P}^* = \frac{1}{n} \mat{I}_n$$ and the barycentric projection reconstructs the transport function $T$, i.e. $T_{\mat{P}^*}(\vect{x}_i^s) = T(\vect{x}_i^s) = \vect{x}_i^t$.
 \end{theorem}
 
 \begin{proof}
-Let $\gamma$ be a permitted transport plan, and $\gamma_0 = \frac{1}{n} \mat{I}_n$. To prove that $\gamma_0$ is the unique optimal transport
-plan, it suffices to show that $\frobenius{\mat{C}}{\gamma-\gamma_0} \geq 0$
-with equality if and only if $\gamma = \gamma_0$.
+Let $\mat{P}$ be a permitted transport plan, and $\mat{P}^* = \frac{1}{n} \mat{I}_n$. To prove that $\mat{P}^*$ is the unique optimal transport
+plan, it suffices to show that $\frobenius{\mat{C}}{\mat{P}-\mat{P}^*} \geq 0$
+with equality if and only if $\mat{P} = \mat{P}^*$.
 Multiplying out the cost matrix $\mat{C} := \left(c(\vect{x}_i^s, \vect{x}_j^t) \right)_{ij}$ yields:
 \[
 \begin{alignedat}{2}
     C_{ij} = c(\vect{x}_i^s, \vect{x}_j^t) &= \|\vect{x}_i^s - \vect{x}_j^t\|_2^2 & \\
-    &= \| \vect{x}_i^s - \mat{A}\vect{x}_j^s - \vect{b} \|_2^2 & \\
-    &= (\vect{x}_i^s - \mat{A}\vect{x}_j^s - \vect{b})^\top (\vect{x}_i^s - \mat{A}\vect{x}_j^s - \vect{b}) & \\
-    &= ((\vect{x}_i^s)^\top - (\mat{A}\vect{x}_j^s)^\top - \vect{b}^\top)
-       (\vect{x}_i^s - \mat{A}\vect{x}_j^s - \vect{b}) \\
+    &= \| \vect{x}_i^s - \mat{A}\vect{x}_j^s - \vect{r} \|_2^2 & \\
+    &= (\vect{x}_i^s - \mat{A}\vect{x}_j^s - \vect{r})^\top (\vect{x}_i^s - \mat{A}\vect{x}_j^s - \vect{r}) & \\
+    &= ((\vect{x}_i^s)^\top - (\mat{A}\vect{x}_j^s)^\top - \vect{r}^\top)
+       (\vect{x}_i^s - \mat{A}\vect{x}_j^s - \vect{r}) \\
     &= \|\vect{x}_i^s\|_2^2
        - (\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s
-       - (\vect{x}_i^s)^\top \vect{b} 
+       - (\vect{x}_i^s)^\top \vect{r} 
    - (\mat{A}\vect{x}_j^s)^\top \vect{x}_i^s
-       + \|\mat{A}\vect{x}_j^s\|_2^2
-       + (\mat{A}\vect{x}_j^s)^\top \vect{b} 
-    - \vect{b}^\top \vect{x}_i^s
-       + \vect{b}^\top \mat{A}\vect{x}_j^s
-       + \|\vect{b}\|_2^2 \\
+       + \|\mat{A}\vect{x}_j^s\|_2^2 \\
+    &\quad + (\mat{A}\vect{x}_j^s)^\top \vect{r} 
+    - \vect{r}^\top \vect{x}_i^s
+       + \vect{r}^\top \mat{A}\vect{x}_j^s
+       + \|\vect{r}\|_2^2 \\
     &= \|\vect{x}_i^s\|_2^2
        + \|\mat{A}\vect{x}_j^s\|_2^2
-       + \|\vect{b}\|_2^2 - 2(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s
-       - 2(\vect{x}_i^s)^\top \vect{b}
-       + 2\vect{b}^\top \mat{A}\vect{x}_j^s \\
+       + \|\vect{r}\|_2^2 - 2(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s
+       - 2(\vect{x}_i^s)^\top \vect{r}
+       + 2\vect{r}^\top \mat{A}\vect{x}_j^s \\
     &= \|\vect{x}_i^s\|_2^2
-       + \|\mat{A}\vect{x}_j^s + \vect{b}\|_2^2
-       - 2(\vect{x}_i^s)^\top \vect{b}
+       + \|\mat{A}\vect{x}_j^s + \vect{r}\|_2^2
+       - 2(\vect{x}_i^s)^\top \vect{r}
        - 2(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s.
 \end{alignedat}
 \]
 
-Let $\Delta := \gamma - \gamma_0$. Since both transport plans are permissible and therefore satisfy the same marginal constraints:
+Let $\mat{\Delta} := \mat{P} - \mat{P}^*$. Since both transport plans are permissible and therefore satisfy the same marginal constraints:
 \[
-\sum_{j=1}^n\gamma_{ij}
-=\sum_{j=1}^n(\gamma_0)_{ij}
+\sum_{j=1}^n P_{ij}
+=\sum_{j=1}^n P^*_{ij}
 =\frac1n
-=\sum_{i=1}^n\gamma_{ij}
-=\sum_{i=1}^n(\gamma_0)_{ij}
+=\sum_{i=1}^n P_{ij}
+=\sum_{i=1}^n P^*_{ij}
 \]
 , we have
 \[
@@ -67,42 +67,42 @@ Let $\Delta := \gamma - \gamma_0$. Since both transport plans are permissible an
 We now obtain
 \[
 \begin{aligned}
-    \frobenius{\mat{C}}{\Delta}
+    \frobenius{\mat{C}}{\mat{\Delta}}
     &= \sum_{i,j} \Delta_{ij} C_{ij} \\
     &= \sum_{i,j} \Delta_{ij} \left(
-       \|\vect{x}_i^s\|_2^2 + \|\mat{A}\vect{x}_j^s+\vect{b}\|_2^2
-       - 2(\vect{x}_i^s)^\top \vect{b} - 2(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s \right) \\
-    &= \sum_i \left(\|\vect{x}_i^s\|_2^2 - 2(\vect{x}_i^s)^\top \vect{b}\right)
+       \|\vect{x}_i^s\|_2^2 + \|\mat{A}\vect{x}_j^s+\vect{r}\|_2^2
+       - 2(\vect{x}_i^s)^\top \vect{r} - 2(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s \right) \\
+    &= \sum_i \left(\|\vect{x}_i^s\|_2^2 - 2(\vect{x}_i^s)^\top \vect{r}\right)
        \underbrace{\sum_j \Delta_{ij}}_{=0}
-       + \sum_j \|\mat{A}\vect{x}_j^s+\vect{b}\|_2^2
+       + \sum_j \|\mat{A}\vect{x}_j^s+\vect{r}\|_2^2
        \underbrace{\sum_i \Delta_{ij}}_{=0}
        - 2\sum_{i,j} \Delta_{ij}(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s \\
     &= -2\sum_{i,j} \Delta_{ij}(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s \\
     &= \frac{2}{n}\sum_i (\vect{x}_i^s)^\top \mat{A}\vect{x}_i^s
-       - 2\sum_{i,j} \gamma_{ij}(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s.
+       - 2\sum_{i,j} P_{ij}(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s.
 \end{aligned}
 \]
-Using the marginal constraints of $\gamma$ once again, we obtain
+Using the marginal constraints of $\mat{P}$ once again, we obtain
 \[
 \begin{aligned}
-    \frobenius{\mat{C}}{\Delta}
+    \frobenius{\mat{C}}{\mat{\Delta}}
     &= \frac{2}{n}\sum_i (\vect{x}_i^s)^\top \mat{A}\vect{x}_i^s
-       - 2\sum_{i,j}\gamma_{ij}(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s \\
-    &= \sum_i (\vect{x}_i^s)^\top \mat{A}\vect{x}_i^s \sum_j\gamma_{ij}
-       + \sum_j (\vect{x}_j^s)^\top \mat{A}\vect{x}_j^s \sum_i\gamma_{ij}
-       - 2\sum_{i,j}\gamma_{ij}(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s \\
-    &= \sum_{i,j}\gamma_{ij}\left(
+       - 2\sum_{i,j} P_{ij}(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s \\
+    &= \sum_i (\vect{x}_i^s)^\top \mat{A}\vect{x}_i^s \sum_j P_{ij}
+       + \sum_j (\vect{x}_j^s)^\top \mat{A}\vect{x}_j^s \sum_i P_{ij}
+       - 2\sum_{i,j} P_{ij}(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s \\
+    &= \sum_{i,j} P_{ij}\left(
        (\vect{x}_i^s)^\top \mat{A}\vect{x}_i^s
        + (\vect{x}_j^s)^\top \mat{A}\vect{x}_j^s
        - 2(\vect{x}_i^s)^\top \mat{A}\vect{x}_j^s\right) \\
-    &= \sum_{i,j}\gamma_{ij}
+    &= \sum_{i,j} P_{ij}
        (\vect{x}_i^s-\vect{x}_j^s)^\top \mat{A}(\vect{x}_i^s-\vect{x}_j^s) \\
     &\geq 0,
 \end{aligned}
 \]
 where the last equality follows from the symmetry of $\mat{A}$
 and the inequality from its positive definiteness and the
-non-negativity of $\gamma_{ij}$.
+non-negativity of $P_{ij}$.
 
 Since $\mat{A}$ is positive definite and the source samples
 are pairwise distinct, we have
@@ -110,17 +110,17 @@ are pairwise distinct, we have
     (\vect{x}_i^s-\vect{x}_j^s)^\top \mat{A}(\vect{x}_i^s-\vect{x}_j^s) > 0
     \qquad \forall i\neq j.
 \]
-Hence, equality holds if and only if $\gamma_{ij}=0$
+Hence, equality holds if and only if $P_{ij}=0$
 for all $i\neq j$. Together with the marginal constraints,
-this implies $\gamma=\gamma_0$. Thus, $\gamma_0$ is the
+this implies $\mat{P}=\mat{P}^*$. Thus, $\mat{P}^*$ is the
 unique optimal transport plan.
 
-Finally, the barycentric projection of $\gamma_0$ yields
+Finally, the barycentric projection of $\mat{P}^*$ yields
 \begin{align*}
-    B_{\gamma_0}(\vect{x}_i^s)
-    &= \frac{1}{a_i}\sum_{j=1}^n (\gamma_0)_{ij}\vect{x}_j^t \\
+    T_{\mat{P}^*}(\vect{x}_i^s)
+    &= \frac{1}{a_i}\sum_{j=1}^n P^*_{ij}\vect{x}_j^t \\
     &= n \cdot \frac{1}{n} \vect{x}_i^t \\
-    &= \mat{A}\vect{x}_i^s+\vect{b} \\
+    &= \mat{A}\vect{x}_i^s+\vect{r} \\
     &= T(\vect{x}_i^s) \qedhere
 \end{align*}
 

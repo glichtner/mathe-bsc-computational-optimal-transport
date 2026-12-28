@@ -10,21 +10,21 @@ The factorization of the optimal solution of the regularized
 Kantorovich problem \eqref{eq:entropic-regularization-form}
 can be written in matrix form as
 \begin{equation}
-    \mat{P}^*_\epsilon
+    \mat{P}_\epsilon^*
     = \diag(\vect{u}) \mat{K}_\epsilon \diag(\vect{v}),
 \end{equation}
 where $\mat{K}_\epsilon$ is the Gibbs kernel
 \eqref{eq:gibbs-kernel} and $\vect{u}$ and $\vect{v}$
 are strictly positive scaling vectors.
 
-Since $\mat{P}^*_\epsilon \in U(\vect{a},\vect{b})$,
+Since $\mat{P}_\epsilon^* \in U(\vect{a},\vect{b})$,
 the marginal constraints must be satisfied:
 \[
-    \mat{P}^*_\epsilon \vect{1}_m = \vect{a}
+    \mat{P}_\epsilon^* \vect{1}_m = \vect{a}
     \quad \text{and} \quad
-    (\mat{P}^*_\epsilon)^\top \vect{1}_n = \vect{b}.
+    (\mat{P}_\epsilon^*)^\top \vect{1}_n = \vect{b}.
 \]
-Substituting the factorization of $\mat{P}^*_\epsilon$ yields
+Substituting the factorization of $\mat{P}_\epsilon^*$ yields
 \[
     \diag(\vect{u}) \mat{K}_\epsilon \vect{v} = \vect{a}
     \quad \text{and} \quad
@@ -75,7 +75,7 @@ defined for $\ell = 0,1,2,\ldots$ as
         \Require Cost matrix $\mat{C}$, marginal vectors
                  $\vect{a}, \vect{b}$, regularization parameter
                  $\epsilon > 0$, tolerance $\tau > 0$
-        \Ensure Approximate optimal transport plan $\mat{P}^*_\epsilon$
+        \Ensure Approximate optimal transport plan $\mat{P}_\epsilon^*$
 
         \State $(\mat{K}_\epsilon)_{ij}
             \gets \exp(-C_{ij}/\epsilon)$
@@ -498,8 +498,6 @@ As $\epsilon$ gets smaller, the entries $(\mat{K}_\epsilon)_{ij}$ get closer to 
 
 \todo{we need "Definition" in references to definition because they look like equations otherwise and we also should consider not referencing at all}
 
-\todo{make vector, matrices consistent, make element div/mult consistent, make matrix indices consistent (ij vs i,j)}
-
 \paragraph{Log-domain Sinkhorn.} To prevent this numerical underflow, the Sinkhorn iterations
 can be reformulated in the log domain by defining the vectors
 $\vect{f} \in \mathbb{R}^n$ and $\vect{g} \in \mathbb{R}^m$ as
@@ -617,7 +615,7 @@ of the individual exponential terms.
 The transport plan can then be computed directly from
 $\vect{f}$ and $\vect{g}$ as
 \[
-    (\mat{P}_\epsilon)_{ij}
+    (\mat{P}_\epsilon^*)_{ij}
     = \exp\left(
         \frac{f_i+g_j-C_{ij}}{\epsilon}
     \right).
