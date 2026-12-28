@@ -95,6 +95,88 @@ Transport Plan}{exist-unique-class-aware-regularized-ot}
     Hence, the objective function is strictly convex on $U(a,b)$, implying the uniqueness of the minimizer.
 \end{proof}
 
+\begin{proposition}{Strict positivity of the optimal transport plan}{strict-positivity-class-aware-ot}
+    The optimal transport plan $\gamma^\ast$ is strictly positive, i.e.
+    \[
+    \gamma_{ij}^\ast > 0 \quad\forall\;1\leq i \leq n_s, 1\leq j \leq n_t.
+    \]
+\end{proposition}
+\begin{proof}
+Suppose that $\gamma^\ast_{pq} = 0$ for some $p,q$. We will show that this contradicts the optimality of $\gamma^\ast$.
+    Let $\bar{\gamma} := ab^\top \in U(a,b)$ and define
+\[
+\gamma_t := (1-t)\gamma^\ast + t\bar\gamma \qquad t \in [0,1]
+\]
+By convexity of $U(a,b)$ it follows that $\gamma_t \in U(a,b)$.
+
+Let $h(x):=x(\log x-1)$ for $x>0$ and $h(0):=0$,
+such that $-H(\gamma)=\sum_{i,j}h(\gamma_{ij})$. For $(\gamma_t)_{pq} = (1-t)\underbrace{\gamma^\ast_{pq}}_{=0} + t \bar\gamma_{pq} = t \bar\gamma_{pq}$ we obtain:
+\begin{align*}
+    h((\gamma_t)_{pq})
+    &= t\bar{\gamma}_{pq}(\log(t\bar{\gamma}_{pq})-1) \\
+    &= t\bar{\gamma}_{pq}(\log t+\log\bar{\gamma}_{pq}-1) \\
+    &= t h(\bar{\gamma}_{pq})
+    + t\bar{\gamma}_{pq}\log t.
+\end{align*}
+
+We can write the objective function as:
+\[
+F(\gamma)
+=\langle C,\gamma\rangle_F
++\varepsilon\sum_{i,j}h(\gamma_{ij})
++\eta\Omega_c(\gamma).
+\]
+Pulling out the summand for which \(\gamma_{pq}^\ast=0\), we obtain:
+\[
+F(\gamma)
+=
+\underbrace{
+\langle C,\gamma\rangle_F
++\varepsilon\sum_{(i,j)\neq(p,q)}h(\gamma_{ij})
++\eta\Omega_c(\gamma)
+}_{=:R(\gamma)}
++\varepsilon h(\gamma_{pq}).
+\]
+
+Since $R$ is a sum of convex functions, it is itself
+convex. Furthermore, $h(\gamma_{pq}^\ast)=h(0)=0$ implies
+that $R(\gamma^\ast)=F(\gamma^\ast)$. Hence,
+\begin{align*}
+    F(\gamma_t)
+    &= R(\gamma_t)+\varepsilon h((\gamma_t)_{pq}) \\
+    &\leq (1-t)R(\gamma^\ast)+tR(\bar{\gamma})
+    +\varepsilon h((\gamma_t)_{pq}) \\
+    &= (1-t)R(\gamma^\ast)+tR(\bar{\gamma})
+    +\varepsilon t h(\bar{\gamma}_{pq})
+    +\varepsilon t\bar{\gamma}_{pq}\log t \\
+    &= (1-t)F(\gamma^\ast)
+    +t\underbrace{\left(R(\bar{\gamma})
+    +\varepsilon h(\bar{\gamma}_{pq})\right)}_{=F(\bar{\gamma})}
+    +\varepsilon t\bar{\gamma}_{pq}\log t \\
+    &= (1-t)F(\gamma^\ast)+tF(\bar{\gamma})
+    +\varepsilon t\bar{\gamma}_{pq}\log t.
+\end{align*}
+
+By optimality of $\gamma^\ast$, we obtain
+\[
+    0
+    \leq \frac{F(\gamma_t)-F(\gamma^\ast)}{t}
+    \leq F(\bar{\gamma})-F(\gamma^\ast)
+    +\varepsilon\bar{\gamma}_{pq}\log t.
+\]
+Since $\varepsilon>0$ and
+$\bar{\gamma}_{pq}=a_p b_q>0$, the right-hand side
+tends to $-\infty$ as $t\to 0^+$, contradicting the
+optimality of $\gamma^\ast$.
+
+\end{proof}
+
+In particular, the strict positivity of $\gamma^\ast$
+ensures that both the group-sparsity and the Laplacian
+regularizer are differentiable at the optimal transport
+plan. This justifies the differentiability assumption
+used in the derivation of
+\cref{eq:class-aware-factorization}.
 
 \subsubsection{Generalized Conditional Gradient Method}
 
