@@ -194,3 +194,48 @@ Setting $\mat{Z} = \widehat{\mat{X}}_s$, we obtain
 \end{proof}
 
 \subsubsection{Semi-supervised domain adaptation}
+
+In semi-supervised domain adaptation, class labels are
+available for a subset of the target samples. This additional
+information can be incorporated into the optimal transport
+problem by prohibiting the transport of mass between samples
+with known, distinct class labels
+\cite[Section~4.2]{courtyOptimalTransportDomain2017}.
+
+Let $\mathcal{J}_t \subseteq \{1,\ldots,n_t\}$ denote the
+index set of labeled target samples. We define an additional
+cost matrix $\mat{M} \in [0,+\infty]^{n_s \times n_t}$ by
+\[
+    M_{ij} :=
+    \begin{cases}
+        +\infty & \text{if } j\in\mathcal{J}_t
+        \text{ and } y_i^s \neq y_j^t, \\
+        0 & \text{otherwise}.
+    \end{cases}
+\]
+
+The corresponding regularization term is given by
+\[
+    \Omega_{\mathrm{semi}}(\gamma)
+    := \frobenius{\gamma}{\mat{M}},
+\]
+with the convention that $0\cdot\infty=0$.
+
+Incorporating this regularization term is equivalent to
+replacing the original cost matrix $\mat{C}$ by
+$\mat{C}+\mat{M}$. Alternatively, the same restriction can
+be expressed through the additional constraints
+\[
+    \gamma_{ij}=0
+    \qquad \text{if } j\in\mathcal{J}_t
+    \text{ and } y_i^s\neq y_j^t.
+\]
+
+These constraints may render the transport problem infeasible.
+In particular, for each class, the total mass of the labeled
+target samples must not exceed the available mass of the
+corresponding source samples.
+
+In the following, we restrict our attention to unsupervised
+domain adaptation, where target labels are unavailable
+during adaptation.

@@ -26,6 +26,7 @@
 \usepackage{algpseudocode}
 \usepackage{longtable}
 \usepackage{array}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
 
 \bibliographystyle{plainnat}
 
@@ -106,25 +107,25 @@
 }
 
 \newtcbtheorem[number within=section]{definition}{Definition}%
-  {sidebar=CustomViolet}{def}
+  {sidebar=CustomViolet,label type=definition}{def}
 
 \newtcbtheorem[use counter from=definition]{theorem}{Theorem}%
-  {sidebar=CustomOrange}{thm}
+  {sidebar=CustomOrange,label type=theorem}{thm}
 
 \newtcbtheorem[use counter from=definition]{lemma}{Lemma}%
-  {sidebar=CustomOrange}{lem}
+  {sidebar=CustomOrange,label type=lemma}{lem}
 
 \newtcbtheorem[use counter from=definition]{remark}{Remark}%
-  {sidebar=black}{rem}
+  {sidebar=black,label type=remark}{rem}
 
 \newtcbtheorem[use counter from=definition]{example}{Example}%
-  {sidebar=gray}{ex}
+  {sidebar=gray,label type=example}{ex}
 
 \newtcbtheorem[use counter from=definition]{proposition}{Proposition}%
-  {sidebar=CustomOrange}{prop}
+  {sidebar=CustomOrange,label type=proposition}{prop}
 
 \newtcbtheorem[use counter from=definition]{corollary}{Corollary}%
-  {sidebar=CustomOrange}{cor}
+  {sidebar=CustomOrange,label type=corollary}{cor}
 
 \numberwithin{equation}{section}
 

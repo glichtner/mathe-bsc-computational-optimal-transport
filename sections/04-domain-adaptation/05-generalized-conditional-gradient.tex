@@ -2,14 +2,106 @@
 \subsection{Generalized Conditional Gradient Algorithm}
 \label{subsec:generalized-conditional-gradient}
 
-\noindent\textit{References:} \cite[Section~5]{courtyOptimalTransportDomain2017}.
+% \noindent\textit{References:} \cite[Section~5]{courtyOptimalTransportDomain2017}.
 
-\begin{itemize}
-    \item \textbf{Decomposition} of the regularized OT objective into a differentiable term and an entropic term
-    \item \textbf{Derivation} of the entropy-regularized subproblem by partial linearization
-    \item Solution of the subproblem using Sinkhorn's algorithm with a modified cost matrix
-    \item \textbf{Feasibility} of the iterative approach: Preservation of nonnegativity and marginal constraints + \textbf{Proof}
-    \item \textbf{Descent and optimality} with line search
-    \item \textbf{Convergence} for convex Laplacian regularization
-    \item \textbf{Numerical implementation}: Inner and outer stopping criteria
-\end{itemize}
+% \begin{itemize}
+%     \item \textbf{Decomposition} of the regularized OT objective into a differentiable term and an entropic term
+%     \item \textbf{Derivation} of the entropy-regularized subproblem by partial linearization
+%     \item Solution of the subproblem using Sinkhorn's algorithm with a modified cost matrix
+%     \item \textbf{Feasibility} of the iterative approach: Preservation of nonnegativity and marginal constraints + \textbf{Proof}
+%     \item \textbf{Descent and optimality} with line search
+%     \item \textbf{Convergence} for convex Laplacian regularization
+%     \item \textbf{Numerical implementation}: Inner and outer stopping criteria
+% \end{itemize}
+
+Having introduced the class-aware regularization scheme (\cref{def:class-aware-ot}), we now turn to the question how to solve the resulting optimization problem. Recall that for the entropically regularized OT problem, the optimal solution $P_\varepsilon^\ast$ could be factorized into
+\[
+P_\varepsilon^\ast = \diag(\vect{u}) \mat{K}_\varepsilon\diag(\vect{v}),
+\]
+with scaling vectors $\vect{u},\vect{v}$ and the Gibbs-Kernel $K_\epsilon$. Since the Gibbs-Kernel depends only on the cost matrix $\mat{C}$ and the regularization parameter $\varepsilon$, it can be computed in advance, and the scaling vectors can be computed using Sinkhorn's algorithm.
+
+When performing the same factorization scheme to the class-aware regularized OT problem, we get the following Lagrangian:
+\[
+\begin{aligned}
+\mathcal L(\gamma,\alpha,\beta)
+&=\langle C,\gamma\rangle_F -\varepsilon H(\gamma) +\eta\Omega_c(\gamma)
++\alpha^\top(a-\gamma\mathbf 1_{n_t})
++\beta^\top(b-\gamma^\top\mathbf 1_{n_s}).
+\end{aligned}
+\]
+
+Differentiating the Lagrangian with respect to $\gamma_{ij}$ and setting the resulting derivative equal to zero, we obtain
+\[
+\frac{\partial\mathcal L}{\partial\gamma_{ij}}
+(\gamma^\ast,\alpha^\ast,\beta^\ast)
+= C_{ij} +\varepsilon\log\gamma_{ij}^\ast +\underbrace{ \eta\frac{\partial\Omega_c}{\partial\gamma_{ij}}(\gamma^\ast)}_{\text{additional term}}  -\alpha_i^\ast  -\beta_j^\ast = 0.
+\]
+Rearranging and exponentiating, we obtain:
+\[
+\begin{aligned}
+\varepsilon\log\gamma_{ij}^\ast
+&=\alpha_i^\ast+\beta_j^\ast-C_{ij}
+-\eta(\nabla\Omega_c(\gamma^\ast))_{ij}\\
+\log\gamma_{ij}^\ast
+&=\frac{\alpha_i^\ast+\beta_j^\ast-C_{ij}
+-\eta(\nabla\Omega_c(\gamma^\ast))_{ij}}{\varepsilon}\\
+\gamma_{ij}^\ast
+&=\exp\left(
+\frac{\alpha_i^\ast+\beta_j^\ast-C_{ij}
+-\eta(\nabla\Omega_c(\gamma^\ast))_{ij}}{\varepsilon}
+\right)\\
+&=
+\underbrace{\exp\left(\frac{\alpha_i^\ast}{\varepsilon}\right)}_{=:u_i^\ast}
+\underbrace{\exp\left(
+-\frac{C_{ij}+\eta(\nabla\Omega_c(\gamma^\ast))_{ij}}
+{\varepsilon}
+\right)}_{=:K_{ij}(\gamma^\ast)}
+\underbrace{\exp\left(\frac{\beta_j^\ast}{\varepsilon}\right)}_{=:v_j^\ast}.
+\end{aligned}
+\]
+
+And thus the optimal transport plan $\gamma^*$ is given by
+\begin{equation}
+    \boxed{
+    \gamma^\ast
+    = \diag(\vect{u}^\ast)
+    \mat{K}(\gamma^\ast)
+    \diag(\vect{v}^\ast)
+    }
+    \label{eq:class-aware-factorization}
+\end{equation}
+
+ Hence, the Gibbs kernel already depends on the unknown optimal transport plan and it can therefore not be computed in advance, and we cannot use Sinkhorn's algorithm to solve this problem.
+
+To address this problem, \cite{courtyOptimalTransportDomain2017} use the \textit{Generalized Conditional Gradient (GCG) method}. They key idea is to partially linearize the objective function at the current iterate, resulting in an entropically regularized OT subproblem with a fixed, modified cost matrix. This subproblem can be solved using Sinkhorn's algorithm and its solution is used to update the current transport plan.
+
+\begin{proposition}{Existence and Uniqueness of the Optimal
+Transport Plan}{exist-unique-class-aware-regularized-ot}
+    Let $\varepsilon > 0$, $\eta \geq 0$ and let
+    $\Omega_c \colon U(a,b) \to \mathbb{R}_{\geq 0}$
+    be continuous and convex. Then the class-aware regularized OT problem admits a unique solution $\gamma^\ast \in U(a,b)$.
+\end{proposition}
+\begin{proof}
+    The objective function of the entropically regularized OT problem is continuous on $U(a,b)$. By assumption, $\Omega_c(\gamma)$ is also continuous on $U(a,b)$. Since $U(a,b)$ is non-empty and compact, the existence of a minimizer follows from the Weierstrass extreme value theorem.
+    
+    Likewise, we have 
+    \[
+    \underbrace{\langle C,\gamma\rangle_F}_{\text{linear}}
+    +
+    \underbrace{(-\varepsilon H(\gamma))}_{\text{strictly convex}}
+    +
+    \underbrace{\eta\Omega_c(\gamma)}_{\text{convex}}.
+    \]
+    Hence, the objective function is strictly convex on $U(a,b)$, implying the uniqueness of the minimizer.
+\end{proof}
+
+
+\subsubsection{Generalized Conditional Gradient Method}
+
+\subsubsection{Application to Regularized Optimal Transport}
+
+\subsubsection{Feasibility and Optimality}
+
+\subsubsection{Convergence Analysis}
+
+\subsubsection{Stopping Criteria}
